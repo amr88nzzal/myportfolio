@@ -6,7 +6,9 @@ services:
     container_name: amro_portfolio_app
     restart: always
     ports:
-      - "3300:3300"
+      # Set BIND_ADDRESS=127.0.0.1 in .env when Cloudflare Tunnel or Nginx on the same host is used,
+      # so port 3300 is not reachable from the internet (then also set TRUST_CLOUDFLARE_HEADERS=true).
+      - "${BIND_ADDRESS:-0.0.0.0}:3300:3300"
     environment:
       - PORT=3300
       - NODE_ENV=production

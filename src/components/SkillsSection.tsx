@@ -19,7 +19,7 @@ export default function SkillsSection({ lang, portfolio }: SkillsSectionProps) {
           <p className="text-xs text-slate-500 dark:text-zinc-400">{translations[lang].skillsSub}</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
           {portfolio.skills.map((category) => (
             <div key={category.id} className="bg-white dark:bg-[#111A2E] p-5 rounded-xl border border-slate-200 dark:border-slate-800/80 flex flex-col justify-between shadow-sm">
               <div>
@@ -45,43 +45,20 @@ export default function SkillsSection({ lang, portfolio }: SkillsSectionProps) {
           ))}
         </div>
 
-        {/* Academic & Languages Dual Bento */}
-        <div className="max-w-5xl mx-auto bg-white dark:bg-[#111A2E] p-6 rounded-xl border border-slate-200 dark:border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-amber-600 mb-3 flex items-center gap-1.5">
-              <GraduationCap size={15} />
-              <span>{translations[lang].educationTitle}</span>
-            </h3>
-            <div className="space-y-4 text-xs">
-              {portfolio.education.map((edu) => (
-                <div key={edu.id} className="space-y-0.5">
-                  <p className="font-bold text-slate-800 dark:text-white">{edu.degree[lang]}</p>
-                  <p className="text-slate-400 text-[11px]"><bdi dir="ltr">{edu.period}</bdi> &middot; {edu.school[lang]}</p>
-                  <p className="text-slate-600 dark:text-zinc-400 text-[11px] text-start leading-relaxed pt-0.5">{edu.details[lang]}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-amber-600 mb-3 flex items-center gap-1.5">
-              <Globe size={14} />
-              <span>{translations[lang].languagesTitle}</span>
-            </h3>
-            <div className="space-y-3 text-xs font-semibold">
-              <div className="flex justify-between border-b border-slate-200/50 dark:border-slate-800 pb-1.5">
-                <span>{{ en: 'ARABIC', ar: 'العربية', de: 'ARABISCH' }[lang]}</span>
-                <span className="text-amber-600">{{ en: 'Native', ar: 'اللغة الأم', de: 'Muttersprache' }[lang]}</span>
+        {/* Academic background (languages are listed with the skills above) */}
+        <div className="max-w-6xl mx-auto bg-white dark:bg-[#111A2E] p-6 rounded-xl border border-slate-200 dark:border-slate-800/80">
+          <h3 className="text-[11px] font-bold uppercase tracking-widest text-amber-600 mb-4 flex items-center gap-1.5">
+            <GraduationCap size={15} />
+            <span>{translations[lang].educationTitle}</span>
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+            {portfolio.education.map((edu) => (
+              <div key={edu.id} className="space-y-0.5">
+                <p className="font-bold text-slate-800 dark:text-white">{edu.degree[lang]}</p>
+                <p className="text-slate-400 text-[11px]"><bdi dir="ltr">{edu.period}</bdi> &middot; {edu.school[lang]}</p>
+                <p className="text-slate-600 dark:text-zinc-400 text-[11px] text-start leading-relaxed pt-0.5">{edu.details[lang]}</p>
               </div>
-              <div className="flex justify-between border-b border-slate-200/50 dark:border-slate-800 pb-1.5">
-                <span>{{ en: 'ENGLISH', ar: 'الإنجليزية', de: 'ENGLISCH' }[lang]}</span>
-                <span className="text-amber-600">B2</span>
-              </div>
-              <div className="flex justify-between border-b border-slate-200/50 dark:border-slate-800 pb-1.5">
-                <span>{{ en: 'GERMAN', ar: 'الألمانية', de: 'DEUTSCH' }[lang]}</span>
-                <span className="text-amber-600">{{ en: 'B1 – working towards B2/C1', ar: 'B1 – وصولاً إلى B2/C1', de: 'B1 – auf dem Weg zu B2/C1' }[lang]}</span>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
