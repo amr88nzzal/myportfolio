@@ -1,7 +1,7 @@
 import { PortfolioData } from './types';
 
 export const initialPortfolioData: PortfolioData = {
-  dataVersion: 9,
+  dataVersion: 10,
   name: "Amro Nazzal",
   portraitImage: "/images/amro-portrait.jpg",
   title: {
@@ -28,7 +28,7 @@ export const initialPortfolioData: PortfolioData = {
     telegram: "https://t.me/amr_0_0",
     whatsapp: "https://wa.me/4915560099668",
     twitter: "https://x.com/Amr_nzzal",
-    linkedin: "https://linkedin.com"
+    linkedin: "https://linkedin.com/in/amr-nzzal/"
   },
   integrations: {
     telegramEnabled: false,
@@ -368,7 +368,7 @@ export const initialPortfolioData: PortfolioData = {
         de: "Umfassendes Enterprise-Personal- und Abrechnungssystem unter hr.amrodev.com. Beinhaltet vollständige Mitarbeiterverwaltung, Zeiterfassung über mehrere Standorte, Urlaubsanträge, automatische Gehaltsabrechnung, Darlehensverwaltung, Organigramme und Buchhaltungsanbindung."
       },
       tech: ["ReactJS", "NodeJS", "TypeScript", "PostgreSQL", "Tailwind CSS", "Docker", "REST APIs"],
-      image: "/src/assets/images/hr_management_system.jpg",
+      image: "/images/projects/hr.webp",
       link: "https://hr.amrodev.com/",
       demoCredentials: {
         username: "admin@amrodev.com",
@@ -398,7 +398,7 @@ export const initialPortfolioData: PortfolioData = {
         de: "Demo eines POS-Kassensystems unter pos.amrodev.com. Zeigt schnelles Produktscanning, Belegerstellung, Kassenabstimmung und Echtzeit-Umsatzanalysen."
       },
       tech: ["ReactJS", "NodeJS", "ExpressJS", "Tailwind CSS", "REST APIs"],
-      image: "/src/assets/images/pos_system_dashboard_1790474752325.jpg",
+      image: "/images/projects/pos.webp",
       link: "https://pos.amrodev.com/",
       metrics: {
         en: "Demo project: fast scanning, multi-payment checkout and drawer reconciliation",
@@ -424,7 +424,7 @@ export const initialPortfolioData: PortfolioData = {
         de: "Demo eines RESTful-API-Gateways unter pos-api.amrodev.com zur Verbindung von POS-Terminalen mit dem Sahlisoft ERP-Buchhaltungssystem in Echtzeit."
       },
       tech: ["NodeJS", "ExpressJS", "RESTful API", "Sahlisoft ERP Sync", "PostgreSQL"],
-      image: "/src/assets/images/pos_api_gateway_1790474776484.jpg",
+      image: "/images/projects/pos-api.webp",
       link: "https://pos-api.amrodev.com/",
       metrics: {
         en: "Demo project: syncs inventory and ledger journals between POS and ERP",
@@ -450,7 +450,7 @@ export const initialPortfolioData: PortfolioData = {
         de: "Demo eines Lagerinventursystems unter invscan.amrodev.com. Ermöglicht mobiles Barcode-Scanning, automatischen Soll-Ist-Vergleich und Differenzberichte."
       },
       tech: ["ReactJS", "Barcode Scanner", "NodeJS", "ExpressJS", "PostgreSQL"],
-      image: "/src/assets/images/invscan_inventory_audit_1790474825936.jpg",
+      image: "/images/projects/invscan.webp",
       link: "https://invscan.amrodev.com/",
       demoCredentials: {
         username: "admin",
@@ -480,7 +480,7 @@ export const initialPortfolioData: PortfolioData = {
         de: "Demo eines Bildungsportals unter afaq.amrodev.com zur Betreuung internationaler Studenten bei Studienplatzbewerbungen, Visadokumenten und Universitätszulassungen."
       },
       tech: ["ReactJS", "NodeJS", "ExpressJS", "Tailwind CSS", "Document Management"],
-      image: "/src/assets/images/afaq_global_actual_landing_1790479625710.jpg",
+      image: "/images/projects/afaq.webp",
       link: "https://afaq.amrodev.com/",
       metrics: {
         en: "Demo project: application tracking and document workflow",
@@ -506,7 +506,7 @@ export const initialPortfolioData: PortfolioData = {
         de: "Demo der ersten schlanken MVP-Version des Zulassungsportals unter afaq-0.amrodev.com, entstanden vor der umfangreicheren Version afaq.amrodev.com."
       },
       tech: ["ReactJS", "Vite", "Tailwind CSS", "NodeJS", "JSON API"],
-      image: "/src/assets/images/afaq_lite_educational_portal_1790479388600.jpg",
+      image: "/images/projects/afaq-lite.webp",
       link: "https://afaq-0.amrodev.com/",
       metrics: {
         en: "Demo project: lightweight MVP of the admissions workflow",
