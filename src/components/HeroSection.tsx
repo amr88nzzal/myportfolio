@@ -81,7 +81,7 @@ export default function HeroSection({ lang, portfolio, setShowCvModal }: HeroSec
               {rows.map((row) => (
                 <li key={row.code} className="flex items-center justify-between gap-3 py-2 border-b border-slate-200">
                   <span className="flex items-center gap-2 min-w-0">
-                    <span className="font-mono text-[11px] text-slate-400" dir="ltr">{row.code}</span>
+                    <span className="font-mono text-[11px] text-slate-500" dir="ltr">{row.code}</span>
                     <span className="truncate text-slate-600">{row.label}</span>
                   </span>
                   <span className="font-bold text-brand-800 whitespace-nowrap">{row.value}</span>

@@ -24,27 +24,29 @@ export default function ExperienceSection({ activeExperienceTab, getFilteredExpe
           <p className="text-xs text-slate-500 dark:text-zinc-400">{translations[lang].experienceSub}</p>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-1 p-0.5 bg-slate-100 dark:bg-slate-900 rounded-lg max-w-md mx-auto border border-slate-200/50 dark:border-slate-800">
+        <div className="max-w-6xl mx-auto">
+        <div className="flex flex-wrap gap-1 p-0.5 bg-slate-100 dark:bg-slate-900 rounded-lg w-fit max-w-full border border-slate-200/50 dark:border-slate-800">
           {['all', 'bmw', 'sahli', 'aljawaden', 'chief'].map((tab) => (
             <button 
               key={tab}
               onClick={() => { setActiveExperienceTab(tab); setShowAllExperience(false); }} 
-              className={`px-3 py-2 text-xs font-bold rounded-md transition-all ${activeExperienceTab === tab ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-bold' : 'text-slate-500 hover:text-slate-900'}`}>
+              className={`px-3 py-2 text-xs font-bold rounded-md transition-all ${activeExperienceTab === tab ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-bold' : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'}`}>
               {tab === 'all' ? ({ en: 'All', ar: 'الكل', de: 'Alle' }[lang]) : tab === 'chief' ? ({ en: 'Accounting', ar: 'المحاسبة', de: 'Buchhaltung' }[lang]) : ({ bmw: 'BMW', sahli: 'Sahlisoft', aljawaden: 'Aljawaden' } as Record<string, string>)[tab]}
             </button>
           ))}
         </div>
+        </div>
 
-        <div className="max-w-3xl mx-auto space-y-4">
+        <div className="max-w-6xl mx-auto space-y-4">
           {(activeExperienceTab === 'all' && !showAllExperience ? getFilteredExperiences().slice(0, 3) : getFilteredExperiences()).map((exp) => (
             <div key={exp.id} className="group relative bg-white dark:bg-[#111A2E] p-5 rounded-xl border border-slate-200 dark:border-slate-800/80 hover:border-amber-600/30 transition-all duration-300">
               <div className="flex flex-col sm:flex-row gap-4 justify-between">
-                <div className="shrink-0 space-y-0.5">
+                <div className="shrink-0 space-y-0.5 sm:w-44">
                   <span className="font-mono text-xs font-bold text-amber-600 block"><bdi dir="ltr">{exp.period}</bdi></span>
                   <span className="text-[11px] text-slate-400 block uppercase tracking-wider">{exp.location[lang]}</span>
                 </div>
 
-                <div className="flex-1 space-y-1.5">
+                <div className="flex-1 space-y-1.5 max-w-3xl">
                   <div className="flex items-center gap-2">
                     <Briefcase size={14} className="text-amber-600 shrink-0" />
                     <h3 className="text-sm font-bold">{exp.company}</h3>

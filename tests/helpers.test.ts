@@ -65,6 +65,6 @@ test('ticker text exists for every supported language', () => {
 
 test('normalizeConsent never shares details without the visit notice', async () => {
   const { normalizeConsent } = await import('../src/lib/consent');
-  assert.deepEqual(normalizeConsent({ visit: false, device: true, location: true }), { visit: false, device: false, location: false });
-  assert.deepEqual(normalizeConsent({ visit: true, device: false, location: true }), { visit: true, device: false, location: true });
+  assert.deepEqual(normalizeConsent({ visit: false, device: true, location: true, analytics: true }), { visit: false, device: false, location: false, analytics: true });
+  assert.deepEqual(normalizeConsent({ visit: true, device: false, location: true, analytics: false }), { visit: true, device: false, location: true, analytics: false });
 });

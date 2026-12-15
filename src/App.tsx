@@ -20,7 +20,7 @@ import HeroSection from './components/HeroSection';
 import CvLanguageModal from './components/CvLanguageModal';
 import AutoReplyPopup from './components/AutoReplyPopup';
 import PrivacyConsent from './components/PrivacyConsent';
-import { type Consent, readConsent } from './lib/consent';
+import { type Consent, readConsent, loadCloudflareAnalytics } from './lib/consent';
 import AdminPanel from './components/AdminPanel';
 import CvViewerOverlay from './components/CvViewerOverlay';
 import SiteHeader from './components/SiteHeader';
@@ -322,6 +322,11 @@ export default function App() {
       }).catch(() => {});
     }, 2000);
     return () => clearTimeout(timer);
+  }, [consent]);
+
+  // Cloudflare Web Analytics only after the visitor allowed statistics
+  useEffect(() => {
+    if (consent?.analytics) loadCloudflareAnalytics();
   }, [consent]);
 
   // Submit Contact Form (the server stores the message and sends the alerts)

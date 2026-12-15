@@ -30,12 +30,13 @@ app.use((req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   if (process.env.NODE_ENV === 'production') {
-    // Report-Only: nothing is blocked; violations only appear in the browser console.
-    // After checking the console on all pages, rename the header to Content-Security-Policy to enforce it.
+    // HTTPS only (Cloudflare terminates TLS). No includeSubDomains: the demo subdomains are managed separately.
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+    // Enforced policy. Set CSP_REPORT_ONLY=true to fall back to report-only while debugging.
     res.setHeader(
-      'Content-Security-Policy-Report-Only',
+      process.env.CSP_REPORT_ONLY === 'true' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy',
       "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; " +
-      "font-src 'self' data:; script-src 'self'; connect-src 'self'; " +
+      "font-src 'self' data:; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; " +
       "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
     );
   }
@@ -744,9 +745,14 @@ if (process.env.NODE_ENV === 'production') {
   app.use(express.static(path.join(__dirname, 'dist'), { index: false, setHeaders: (res, filePath) => {
     if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
   } }));
+  // Unknown API routes answer in JSON
+  app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+  // The site is a single page (sections and the CMS use #hash links), so only "/" exists.
+  // Other paths still show the page but answer 404, so search engines don't index them as duplicates.
   app.get('*', (req, res) => {
     res.setHeader('Cache-Control', 'no-cache');
-    res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+    const isHome = req.path === '/' || req.path === '/index.html';
+    res.status(isHome ? 200 : 404).sendFile(path.join(__dirname, 'dist', 'index.html'));
   });
 } else {
   const { createServer: createViteServer } = await import('vite');

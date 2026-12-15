@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ShieldCheck, X } from 'lucide-react';
 import type { Lang } from '../lib/helpers';
-import { type Consent, type ConsentChoices, OPEN_PRIVACY_SETTINGS_EVENT, normalizeConsent, readConsent, saveConsent } from '../lib/consent';
+import { type Consent, type ConsentChoices, FULL_CONSENT, NO_CONSENT, OPEN_PRIVACY_SETTINGS_EVENT, normalizeConsent, readConsent, saveConsent } from '../lib/consent';
 
 type Text = Record<Lang, string>;
 const t = {
@@ -62,6 +62,15 @@ const categories: Array<{ key: 'necessary' | keyof ConsentChoices; title: Text; 
       de: 'Ergänzt Land und Stadt (von Cloudflare aus der IP-Adresse geschätzt) sowie die IP-Adresse selbst.'
     }
   },
+  {
+    key: 'analytics',
+    title: { en: 'Website statistics (Cloudflare Web Analytics)', ar: 'إحصاءات الموقع (Cloudflare Web Analytics)', de: 'Website-Statistik (Cloudflare Web Analytics)' },
+    body: {
+      en: 'Counts page views and measures loading speed, in aggregate and without cookies or a personal profile. Loads a script from Cloudflare (USA, EU-US Data Privacy Framework).',
+      ar: 'يحصي مشاهدات الصفحات ويقيس سرعة التحميل بشكل إجمالي، دون كوكيز ودون إنشاء ملف شخصي. يُحمِّل سكربتاً من Cloudflare (الولايات المتحدة، ضمن إطار خصوصية البيانات بين الاتحاد الأوروبي وأمريكا).',
+      de: 'Zählt Seitenaufrufe und misst Ladezeiten, aggregiert und ohne Cookies oder persönliches Profil. Lädt ein Skript von Cloudflare (USA, EU-US Data Privacy Framework).'
+    }
+  },
 ];
 
 interface PrivacyConsentProps {
@@ -73,11 +82,11 @@ interface PrivacyConsentProps {
 export default function PrivacyConsent({ lang, textDirection, onChange }: PrivacyConsentProps) {
   const [showBanner, setShowBanner] = useState(() => readConsent() === null);
   const [showSettings, setShowSettings] = useState(false);
-  const [choices, setChoices] = useState<ConsentChoices>(() => readConsent() ?? { visit: false, device: false, location: false });
+  const [choices, setChoices] = useState<ConsentChoices>(() => readConsent() ?? NO_CONSENT);
 
   useEffect(() => {
     const open = () => {
-      setChoices(readConsent() ?? { visit: false, device: false, location: false });
+      setChoices(readConsent() ?? NO_CONSENT);
       setShowSettings(true);
     };
     window.addEventListener(OPEN_PRIVACY_SETTINGS_EVENT, open);
@@ -114,8 +123,8 @@ export default function PrivacyConsent({ lang, textDirection, onChange }: Privac
           </div>
           <p className="text-xs leading-relaxed text-slate-600 dark:text-zinc-300">{t.intro[lang]}</p>
           <div className="flex flex-wrap gap-2 mt-4">
-            <button type="button" className={primary} onClick={() => commit({ visit: true, device: true, location: true })}>{t.acceptAll[lang]}</button>
-            <button type="button" className={secondary} onClick={() => commit({ visit: false, device: false, location: false })}>{t.necessaryOnly[lang]}</button>
+            <button type="button" className={primary} onClick={() => commit(FULL_CONSENT)}>{t.acceptAll[lang]}</button>
+            <button type="button" className={secondary} onClick={() => commit(NO_CONSENT)}>{t.necessaryOnly[lang]}</button>
             <button type="button" className={secondary} onClick={() => setShowSettings(true)}>{t.customize[lang]}</button>
           </div>
         </div>
@@ -138,7 +147,7 @@ export default function PrivacyConsent({ lang, textDirection, onChange }: Privac
               {categories.map(({ key, title, body }) => {
                 const isNecessary = key === 'necessary';
                 const checked = isNecessary ? true : choices[key];
-                const disabled = isNecessary || (key !== 'visit' && !choices.visit);
+                const disabled = isNecessary || ((key === 'device' || key === 'location') && !choices.visit);
                 const id = `consent-${key}`;
                 return (
                   <li key={key} className="py-3 flex gap-3 items-start">
@@ -163,8 +172,8 @@ export default function PrivacyConsent({ lang, textDirection, onChange }: Privac
 
             <div className="flex flex-wrap gap-2 mt-5">
               <button type="button" className={primary} onClick={() => commit(choices)}>{t.save[lang]}</button>
-              <button type="button" className={secondary} onClick={() => commit({ visit: true, device: true, location: true })}>{t.acceptAll[lang]}</button>
-              <button type="button" className={secondary} onClick={() => commit({ visit: false, device: false, location: false })}>{t.necessaryOnly[lang]}</button>
+              <button type="button" className={secondary} onClick={() => commit(FULL_CONSENT)}>{t.acceptAll[lang]}</button>
+              <button type="button" className={secondary} onClick={() => commit(NO_CONSENT)}>{t.necessaryOnly[lang]}</button>
             </div>
           </div>
         </div>

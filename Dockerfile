@@ -28,8 +28,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3300
 
-# Install tsx globally for lightweight TypeScript execution
-RUN npm install -g tsx
+# Install tsx globally for lightweight TypeScript execution,
+# and su-exec to drop root privileges at start-up (see docker-entrypoint.sh)
+RUN npm install -g tsx && apk add --no-cache su-exec
 
 # Copy package descriptors & install production dependencies
 COPY package*.json ./
@@ -44,6 +45,11 @@ COPY --from=builder /app/public ./public
 
 # Create directory for persistent user uploads and database
 RUN mkdir -p /app/src/assets/images /app/data
+
+# Runs as root only long enough to fix volume ownership, then as the unprivileged "node" user
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+ENTRYPOINT ["docker-entrypoint.sh"]
 
 # Expose Port 3300
 EXPOSE 3300

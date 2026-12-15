@@ -14,7 +14,7 @@ interface GithubSectionProps {
 export default function GithubSection({ githubRepos, githubUser, lang, portfolio }: GithubSectionProps) {
   return (
     <>
-      <section id="github" className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 rounded-2xl max-w-4xl mx-auto space-y-6 shadow-sm">
+      <section id="github" className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 rounded-2xl max-w-6xl mx-auto space-y-6 shadow-sm">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-200 dark:border-slate-800/80">
           <div className="space-y-1">
             <h2 className="text-xl sm:text-2xl font-display font-bold tracking-tight flex items-center gap-2">

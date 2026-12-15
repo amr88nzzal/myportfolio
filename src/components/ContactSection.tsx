@@ -18,23 +18,24 @@ interface ContactSectionProps {
 export default function ContactSection({ contactForm, handleContactSubmit, isSendingMessage, lang, lastSubmittedMessage, portfolio, setContactForm, showAutoReply }: ContactSectionProps) {
   return (
     <>
-      <section id="contact" className="max-w-3xl mx-auto">
+      <section id="contact" className="max-w-6xl mx-auto">
         <p className="font-mono text-xs font-bold text-gold-deep dark:text-gold mb-2" aria-hidden="true"><span dir="ltr">04 {'=>'}</span></p>
-        <div className="bg-white dark:bg-[#111A2E] p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm space-y-6">
+        <div className="bg-white dark:bg-[#111A2E] p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-10">
+          <div className="lg:col-span-2 space-y-6">
           <div className="pb-4 border-b border-slate-100 dark:border-slate-800">
             <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-white">{translations[lang].contactHeader}</h2>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">{translations[lang].contactSub}</p>
           </div>
 
           {/* Direct Social & Quick Connect Buttons */}
-          <div className="flex flex-wrap justify-center sm:justify-start gap-3 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200/60 dark:border-slate-800 text-xs font-bold">
+          <div className="flex flex-wrap lg:flex-col lg:items-stretch justify-center sm:justify-start gap-3 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200/60 dark:border-slate-800 text-xs font-bold">
             {portfolio.socials.whatsapp && (
-            <a href={portfolio.socials.whatsapp} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] bg-emerald-500/10 text-emerald-600 rounded-lg border border-emerald-500/20 hover:bg-emerald-500/20 transition-all">
+            <a href={portfolio.socials.whatsapp} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 rounded-lg border border-emerald-500/20 hover:bg-emerald-500/20 transition-all">
               <MessageCircle size={15} /> WhatsApp
             </a>
             )}
             {portfolio.socials.telegram && (
-            <a href={portfolio.socials.telegram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] bg-sky-500/10 text-sky-600 rounded-lg border border-sky-500/20 hover:bg-sky-500/20 transition-all">
+            <a href={portfolio.socials.telegram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] bg-sky-500/10 text-sky-700 dark:text-sky-400 rounded-lg border border-sky-500/20 hover:bg-sky-500/20 transition-all">
               <SendHorizontal size={15} /> Telegram
             </a>
             )}
@@ -48,6 +49,9 @@ export default function ContactSection({ contactForm, handleContactSubmit, isSen
             )}
           </div>
 
+          </div>
+
+          <div className="lg:col-span-3 space-y-6">
           <form onSubmit={handleContactSubmit} className="space-y-4">
             {/* Anti-spam honeypot: invisible to people, bots fill it and are ignored by the server */}
             <div aria-hidden="true" style={{ position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, border: 0, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', opacity: 0 }}>
@@ -104,6 +108,7 @@ export default function ContactSection({ contactForm, handleContactSubmit, isSen
               </p>
             </div>
           )}
+          </div>
         </div>
       </section>
     </>
