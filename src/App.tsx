@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ChevronUp } from 'lucide-react';
 import { initialPortfolioData } from './data';
 import { translations } from './i18n';
-import { Lang, detectInitialLang } from './lib/helpers';
+import { Lang, detectInitialLang, collectVisitInfo } from './lib/helpers';
 import SiteFooter from './components/SiteFooter';
 import ContactSection from './components/ContactSection';
 import GithubSection from './components/GithubSection';
@@ -18,6 +18,8 @@ import MarqueeRibbon from './components/MarqueeRibbon';
 import HeroSection from './components/HeroSection';
 import CvLanguageModal from './components/CvLanguageModal';
 import AutoReplyPopup from './components/AutoReplyPopup';
+import PrivacyConsent from './components/PrivacyConsent';
+import { type Consent, readConsent } from './lib/consent';
 import AdminPanel from './components/AdminPanel';
 import CvViewerOverlay from './components/CvViewerOverlay';
 import SiteHeader from './components/SiteHeader';
@@ -304,17 +306,22 @@ export default function App() {
     setDarkMode(!darkMode);
   };
 
-  // Silent visit ping: the server decides (rate limited, uses server-side credentials only)
+  // Visit ping, only with the visitor's consent and only with the details they allowed.
+  // Sent once per page load: right away for returning visitors, or as soon as consent is given.
+  const [consent, setConsent] = useState<Consent | null>(readConsent);
+  const visitSent = useRef(false);
   useEffect(() => {
+    if (!consent?.visit || visitSent.current) return;
     const timer = setTimeout(() => {
+      visitSent.current = true;
       fetch('/api/visit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lang })
+        body: JSON.stringify(collectVisitInfo(lang, consent))
       }).catch(() => {});
     }, 2000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [consent]);
 
   // Submit Contact Form (the server stores the message and sends the alerts)
   const handleContactSubmit = async (e: React.FormEvent) => {
@@ -877,7 +884,10 @@ export default function App() {
       {/* FOOTER */}
       <SiteFooter
         portfolio={portfolio}
+        lang={lang}
       />
+
+      <PrivacyConsent lang={lang} textDirection={textDirection} onChange={setConsent} />
 
     </div>
   );
