@@ -14,7 +14,7 @@ export default function CvViewerOverlay({ onScreenCvLang, portfolio, setCvLangua
     <>
       {onScreenCvLang && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0a0a0c]/90 backdrop-blur-md flex justify-center p-4 sm:p-8 print:hidden" dir={onScreenCvLang === 'ar' ? 'rtl' : 'ltr'}>
-          <div className="max-w-4xl w-full bg-white dark:bg-[#121218] text-slate-900 dark:text-slate-100 p-6 sm:p-12 rounded-2xl shadow-2xl relative border border-slate-200 dark:border-slate-800 flex flex-col justify-between h-fit animate-in fade-in zoom-in-95 duration-200">
+          <div className="max-w-4xl w-full bg-white dark:bg-[#0F1729] text-slate-900 dark:text-slate-100 p-6 sm:p-12 rounded-2xl shadow-2xl relative border border-slate-200 dark:border-slate-800 flex flex-col justify-between h-fit animate-in fade-in zoom-in-95 duration-200">
             {/* Close & Action floating panel */}
             <div className={`absolute top-4 ${onScreenCvLang === 'ar' ? 'left-4' : 'right-4'} flex gap-2`}>
               <button 
@@ -37,7 +37,7 @@ export default function CvViewerOverlay({ onScreenCvLang, portfolio, setCvLangua
             </div>
 
             {/* Document Content */}
-            <div className="font-serif text-[11px] leading-relaxed mt-10 bg-white dark:bg-[#121218] p-2 text-slate-800 dark:text-slate-200">
+            <div className="font-serif text-[11px] leading-relaxed mt-10 bg-white dark:bg-[#0F1729] p-2 text-slate-800 dark:text-slate-200">
               <div className="border-b-2 border-slate-800 dark:border-slate-700 pb-4 mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
                 <div>
                   <div className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white font-sans">{portfolio.name}</div>

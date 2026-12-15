@@ -2,6 +2,56 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Brand palette: the deep "ledger ink" used by the header, hero and contact band.
+   Swap the variables below (or set data-palette on <html>) to recolor the whole site. */
+@theme {
+  --color-brand-950: var(--brand-950);
+  --color-brand-900: var(--brand-900);
+  --color-brand-800: var(--brand-800);
+  --color-brand-700: var(--brand-700);
+  --color-brand-300: var(--brand-300);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-paper: var(--paper);
+
+  /* The site's accent classes (amber-*) are re-tuned to the ledger gold so every
+     section matches the hero; 600/700 stay dark enough for text on light backgrounds. */
+  --color-amber-50: #FBF6EA;
+  --color-amber-100: #F5EACB;
+  --color-amber-400: #E2C07A;
+  --color-amber-500: #CFA65A;
+  --color-amber-600: #946E24;
+  --color-amber-700: #7A5A1C;
+  --color-amber-950: #2E2108;
+}
+
+:root {
+  --brand-950: #0A1428;
+  --brand-900: #10203D;
+  --brand-800: #182E55;
+  --brand-700: #22407A;
+  --brand-300: #A9BCE0;
+  --gold: #E2C07A;
+  --gold-deep: #B8913F;
+  --paper: #FFFDF7;
+}
+
+:root[data-palette="claret"] {
+  --brand-950: #1F0A11;
+  --brand-900: #36121F;
+  --brand-800: #4E1A2D;
+  --brand-700: #6B2440;
+  --brand-300: #E6B3C2;
+}
+
+:root[data-palette="plum"] {
+  --brand-950: #150E2B;
+  --brand-900: #221844;
+  --brand-800: #31235F;
+  --brand-700: #43307F;
+  --brand-300: #C3B5F0;
+}
+
 
 @layer base {
   html {
@@ -14,11 +64,11 @@
     --font-latin-body: 'Plus Jakarta Sans', sans-serif;
     --font-latin-display: 'Playfair Display', serif;
     --font-arabic: 'Cairo', sans-serif;
-    --font-mono: 'IBM Plex Mono', monospace;
+    --font-mono: 'IBM Plex Mono', 'Cairo', monospace;
   }
 
   :focus-visible {
-    outline: 2px solid #d97706;
+    outline: 2px solid #CFA65A;
     outline-offset: 2px;
   }
 
@@ -33,7 +83,7 @@
   }
 
   .dark body {
-    background-color: #0E0E11;
+    background-color: #0A1020;
     color: #F4F4F5;
   }
 
@@ -68,12 +118,12 @@
 }
 
 .dark .bg-mesh-gradient {
-  background-color: #0E0E11; /* Velvety Dark Obsidian Charcoal - Low Contrast, High Eye-Care */
+  background-color: #0A1020; /* Velvety Dark Obsidian Charcoal - Low Contrast, High Eye-Care */
   background-image: 
-    radial-gradient(at 0% 0%, rgba(146, 64, 14, 0.04) 0px, transparent 50%),
+    radial-gradient(at 0% 0%, rgba(34, 64, 122, 0.04) 0px, transparent 50%),
     radial-gradient(at 50% 0%, rgba(15, 15, 20, 0.1) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(146, 64, 14, 0.03) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, rgba(146, 64, 14, 0.04) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(34, 64, 122, 0.03) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(34, 64, 122, 0.04) 0px, transparent 50%),
     radial-gradient(at 100% 100%, rgba(20, 20, 25, 0.1) 0px, transparent 50%);
 }
 
@@ -97,7 +147,7 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #C5A880;
+  background: var(--gold-deep);
 }
 
 /* Animation utilities */
@@ -118,3 +168,33 @@
     animation: none;
   }
 }
+
+/* Symbol pattern (LedgerPattern). Band = dark brand areas; subtle = page body.
+   Light mode uses brand ink, dark mode uses gold, both kept faint so text stays readable. */
+.ledger-glyph { fill: var(--glyph-color); fill-opacity: var(--glyph-opacity); }
+.ledger-rule { stroke: var(--rule-color); stroke-opacity: var(--rule-opacity); }
+
+.ledger-band {
+  --glyph-color: var(--gold);
+  --glyph-opacity: 0.14;
+  --rule-color: #fff;
+  --rule-opacity: 0.06;
+}
+
+.ledger-subtle {
+  --glyph-color: var(--brand-700);
+  --glyph-opacity: 0.075;
+  --rule-color: var(--brand-700);
+  --rule-opacity: 0.045;
+}
+
+.dark .ledger-subtle {
+  --glyph-color: var(--gold);
+  --glyph-opacity: 0.06;
+  --rule-color: #fff;
+  --rule-opacity: 0.03;
+}
+
+/* Arabic words inside monospace labels fall back to Cairo; letter-spacing would
+   break the joined Arabic letters, so drop it on RTL pages. */
+[dir="rtl"] .font-mono { letter-spacing: 0; }

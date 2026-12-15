@@ -27,7 +27,7 @@ export default function AdminInboxTab({ deleteMessage, lang, loadMessages, markM
         ) : (
           <div className="space-y-3 max-h-96 overflow-y-auto">
             {messages.map((m) => (
-              <div key={m.id} className={`p-4 rounded-xl border transition-colors ${m.isRead ? 'bg-white dark:bg-[#14141d] border-slate-200 dark:border-slate-800' : 'bg-amber-500/5 border-amber-600/30'}`}>
+              <div key={m.id} className={`p-4 rounded-xl border transition-colors ${m.isRead ? 'bg-white dark:bg-[#111A2E] border-slate-200 dark:border-slate-800' : 'bg-amber-500/5 border-amber-600/30'}`}>
                 <div className="flex justify-between items-start mb-2">
                   <div>
                     <span className="text-xs font-bold">{m.name}</span>

@@ -41,7 +41,7 @@ export default function AdminProjectsTab({ editingProj, handleDeleteProject, han
         </div>
 
         {editingProj && (
-          <form onSubmit={handleSaveProject} className="bg-white dark:bg-[#181822] p-5 rounded-xl border-2 border-amber-600/30 space-y-3 shadow-md">
+          <form onSubmit={handleSaveProject} className="bg-white dark:bg-[#16213A] p-5 rounded-xl border-2 border-amber-600/30 space-y-3 shadow-md">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div className="flex flex-col gap-1.5 min-w-0">
                 <div className="flex items-center gap-2">
@@ -178,7 +178,7 @@ export default function AdminProjectsTab({ editingProj, handleDeleteProject, han
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {portfolio.projects.map((proj) => (
-            <div key={proj.id} className="p-3 bg-white dark:bg-[#181822] rounded-lg border flex justify-between items-center shadow-sm">
+            <div key={proj.id} className="p-3 bg-white dark:bg-[#16213A] rounded-lg border flex justify-between items-center shadow-sm">
               <div className="truncate pe-2">
                 <p className="text-xs font-bold truncate">{proj.title[lang]}</p>
                 <p className="text-[9px] font-mono text-gray-400 truncate">{proj.link}</p>
