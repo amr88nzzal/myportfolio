@@ -570,7 +570,7 @@ app.get('/api/github', rateLimit('github', 60, 60 * 60 * 1000), async (req, res)
   }
 });
 
-// Optional silent visit alert (once per hour per IP, only if enabled in the CMS).
+// Optional visit alert (once per hour per IP, only if enabled in the CMS and the visitor consented).
 // Location comes from Cloudflare headers only (no third-party IP lookup):
 // CF-IPCountry is always sent; city/region need Cloudflare's "Add visitor location headers" Managed Transform.
 app.post('/api/visit', rateLimit('visit', 1, 60 * 60 * 1000), async (req, res) => {
@@ -582,21 +582,25 @@ app.post('/api/visit', rateLimit('visit', 1, 60 * 60 * 1000), async (req, res) =
       const lang = ['en', 'ar', 'de'].includes(body.lang) ? body.lang : 'en';
       const { browser, os, device } = describeUserAgent(ua);
 
+      // Only the details the visitor agreed to share in the privacy settings
+      const allowDevice = body.consent?.device === true;
+      const allowLocation = body.consent?.location === true;
       const country = header('cf-ipcountry');
       const place = [header('cf-ipcity'), header('cf-region'), country].filter(Boolean).join(', ');
       const referrer = cleanText(body.referrer, 200);
       const lines: Array<[string, string]> = [
         ['🕒 Time', new Date().toLocaleString('en-GB', { timeZone: 'Europe/Berlin' }) + ' (Berlin)'],
-        ['🌍 Location', `${countryFlag(country)} ${place || 'Unknown'}`.trim()],
-        ['🌐 IP', clientIp(req)],
-        ['💻 Device', `${device} · ${os} · ${browser}`],
-        ['🖥 Screen', cleanText(body.screen, 20)],
-        ['🕰 Timezone', cleanText(body.timezone, 60)],
-        ['🗣 Browser languages', cleanText(body.languages, 60) || header('accept-language')],
+        ['🌍 Location', allowLocation ? `${countryFlag(country)} ${place || 'Unknown'}`.trim() : ''],
+        ['🌐 IP', allowLocation ? clientIp(req) : ''],
+        ['💻 Device', allowDevice ? `${device} · ${os} · ${browser}` : ''],
+        ['🖥 Screen', allowDevice ? cleanText(body.screen, 20) : ''],
+        ['🕰 Timezone', allowDevice ? cleanText(body.timezone, 60) : ''],
+        ['🗣 Browser languages', allowDevice ? cleanText(body.languages, 60) || header('accept-language') : ''],
         ['🔤 Site language', lang],
         ['🔗 Came from', referrer || 'Direct / unknown'],
         ['📣 Campaign', cleanText(body.utm, 150)],
         ['📄 Page', cleanText(body.page, 150)],
+        ['🔒 Shared', `visit${allowDevice ? ' + device' : ''}${allowLocation ? ' + location/IP' : ''}`],
       ];
       const text = lines
         .filter(([, value]) => value)

@@ -30,9 +30,9 @@ export const tickerText: Record<'en' | 'ar' | 'de', string> = {
   de: 'ausgewählte projekte · finanzlösungen · full-stack-entwickler · erp-systeme · buchhaltungsprüfung · optimierung · leipzig ·'
 };
 
-/** What the browser can tell about a visit, for the optional Telegram visit alert (no cookies, no fingerprinting). */
-export function collectVisitInfo(lang: Lang) {
-  const info: Record<string, string> = { lang };
+/** What the browser can tell about a visit, limited to what the visitor allowed (no cookies, no fingerprinting). */
+export function collectVisitInfo(lang: Lang, consent: { device: boolean; location: boolean }) {
+  const info: Record<string, unknown> = { lang, consent: { device: !!consent.device, location: !!consent.location } };
   try {
     info.page = location.pathname + location.hash;
     const params = new URLSearchParams(location.search);
@@ -42,9 +42,11 @@ export function collectVisitInfo(lang: Lang) {
       .join(' ');
     // Only report other sites; internal navigation is not interesting
     if (document.referrer && new URL(document.referrer).host !== location.host) info.referrer = document.referrer;
-    info.screen = `${screen.width}x${screen.height}`;
-    info.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-    info.languages = (navigator.languages || [navigator.language]).slice(0, 3).join(', ');
+    if (consent.device) {
+      info.screen = `${screen.width}x${screen.height}`;
+      info.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      info.languages = (navigator.languages || [navigator.language]).slice(0, 3).join(', ');
+    }
   } catch { /* best effort */ }
   return info;
 }

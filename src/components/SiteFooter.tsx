@@ -1,13 +1,15 @@
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import type { PortfolioData } from '../types';
-import { isProfileUrl } from '../lib/helpers';
+import { isProfileUrl, type Lang } from '../lib/helpers';
+import { openPrivacySettings } from '../lib/consent';
 
 interface SiteFooterProps {
   portfolio: PortfolioData;
+  lang: Lang;
 }
 
-export default function SiteFooter({ portfolio }: SiteFooterProps) {
+export default function SiteFooter({ portfolio, lang }: SiteFooterProps) {
   return (
     <>
       <footer className="bg-slate-50 dark:bg-[#08080C] border-t border-slate-200 dark:border-slate-900 py-8 print:hidden transition-colors">
@@ -30,6 +32,9 @@ export default function SiteFooter({ portfolio }: SiteFooterProps) {
             <a href={`mailto:${portfolio.contact.email}`} className="hover:text-amber-600 transition-colors flex items-center gap-1">
               <span>Email</span> <ExternalLink size={8} />
             </a>
+            <button type="button" onClick={openPrivacySettings} className="hover:text-amber-600 transition-colors uppercase tracking-wider font-bold">
+              {{ en: 'Privacy settings', ar: 'إعدادات الخصوصية', de: 'Datenschutz-Einstellungen' }[lang]}
+            </button>
           </div>
         </div>
       </footer>
