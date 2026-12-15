@@ -56,21 +56,21 @@ export default function ContactSection({ contactForm, handleContactSubmit, isSen
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">{translations[lang].formName}</label>
-                <input type="text" required value={contactForm.name} onChange={(e) => setContactForm({...contactForm, name: e.target.value})} placeholder={{ en: 'Your name', ar: 'اسمك', de: 'Ihr Name' }[lang]} className="w-full text-base sm:text-sm p-3 border rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:outline-none focus:border-amber-600" />
+                <label htmlFor="contact-name" className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">{translations[lang].formName}</label>
+                <input id="contact-name" name="name" autoComplete="name" type="text" required value={contactForm.name} onChange={(e) => setContactForm({...contactForm, name: e.target.value})} placeholder={{ en: 'Your name', ar: 'اسمك', de: 'Ihr Name' }[lang]} className="w-full text-base sm:text-sm p-3 border rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:outline-none focus:border-amber-600" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">{translations[lang].formEmail}</label>
-                <input type="email" required value={contactForm.email} onChange={(e) => setContactForm({...contactForm, email: e.target.value})} placeholder="name@company.com" className="w-full text-base sm:text-sm p-3 border rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:outline-none focus:border-amber-600" />
+                <label htmlFor="contact-email" className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">{translations[lang].formEmail}</label>
+                <input id="contact-email" name="email" autoComplete="email" type="email" required value={contactForm.email} onChange={(e) => setContactForm({...contactForm, email: e.target.value})} placeholder="name@company.com" className="w-full text-base sm:text-sm p-3 border rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:outline-none focus:border-amber-600" />
               </div>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">{translations[lang].formSubject}</label>
-              <input type="text" value={contactForm.subject} onChange={(e) => setContactForm({...contactForm, subject: e.target.value})} placeholder={{ en: 'e.g. ERP consulting opportunity', ar: 'مثال: فرصة عمل في استشارات ERP', de: 'z. B. Stelle im ERP-Consulting' }[lang]} className="w-full text-base sm:text-sm p-3 border rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:outline-none focus:border-amber-600" />
+              <label htmlFor="contact-subject" className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">{translations[lang].formSubject}</label>
+              <input id="contact-subject" name="subject" type="text" value={contactForm.subject} onChange={(e) => setContactForm({...contactForm, subject: e.target.value})} placeholder={{ en: 'e.g. ERP consulting opportunity', ar: 'مثال: فرصة عمل في استشارات ERP', de: 'z. B. Stelle im ERP-Consulting' }[lang]} className="w-full text-base sm:text-sm p-3 border rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:outline-none focus:border-amber-600" />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">{translations[lang].formMessage}</label>
-              <textarea rows={4} required value={contactForm.message} onChange={(e) => setContactForm({...contactForm, message: e.target.value})} placeholder={{ en: 'Write your message here...', ar: 'اكتب رسالتك هنا...', de: 'Ihre Nachricht...' }[lang]} className="w-full text-base sm:text-sm p-3 border rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:outline-none focus:border-amber-600 resize-none" />
+              <label htmlFor="contact-message" className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">{translations[lang].formMessage}</label>
+              <textarea id="contact-message" name="message" rows={4} required value={contactForm.message} onChange={(e) => setContactForm({...contactForm, message: e.target.value})} placeholder={{ en: 'Write your message here...', ar: 'اكتب رسالتك هنا...', de: 'Ihre Nachricht...' }[lang]} className="w-full text-base sm:text-sm p-3 border rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:outline-none focus:border-amber-600 resize-none" />
             </div>
 
             <button type="submit" disabled={isSendingMessage} className="w-full bg-[#1A1A1A] hover:bg-black dark:bg-amber-600 dark:hover:bg-amber-700 text-white py-3 text-xs font-bold uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50">

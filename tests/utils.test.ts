@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   safeEqual, escapeHtml, EMAIL_PATTERN, sanitizeTelegramToken, isBotUserAgent,
   createSessionTokens, createRateLimiter, detectImageType, UPLOAD_NAME,
-  referencedImageFiles, orphanedUploads
+  referencedImageFiles, orphanedUploads, describeUserAgent, countryFlag, cleanText
 } from '../backend/utils';
 
 test('safeEqual compares secrets exactly', () => {
@@ -132,4 +132,26 @@ test('isBotUserAgent separates crawlers/monitors from browsers', () => {
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
     'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
   ]) assert.equal(isBotUserAgent(ua), false, ua);
+});
+
+test('describeUserAgent summarises common browsers', () => {
+  assert.deepEqual(
+    describeUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'),
+    { browser: 'Chrome 131', os: 'Windows 10/11', device: 'Desktop' }
+  );
+  assert.deepEqual(
+    describeUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'),
+    { browser: 'Safari 18', os: 'iOS 18', device: 'Mobile' }
+  );
+  assert.equal(describeUserAgent('Mozilla/5.0 (Windows NT 10.0) Chrome/131.0 Safari/537.36 Edg/131.0').browser, 'Edge 131');
+  assert.equal(describeUserAgent('Mozilla/5.0 (Linux; Android 14; SM-S918B) Chrome/131.0 Mobile Safari/537.36').os, 'Android 14');
+  assert.equal(describeUserAgent(undefined).browser, 'Unknown browser');
+});
+
+test('countryFlag and cleanText handle untrusted values', () => {
+  assert.equal(countryFlag('de'), '🇩🇪');
+  assert.equal(countryFlag('XX'), '');
+  assert.equal(countryFlag('<b>'), '');
+  assert.equal(cleanText('a\nb\tc', 120), 'a b c');
+  assert.equal(cleanText('x'.repeat(500), 10).length, 10);
 });

@@ -29,3 +29,22 @@ export const tickerText: Record<'en' | 'ar' | 'de', string> = {
   ar: 'أعمال مختارة · حلول مالية · مطور Full-Stack · أنظمة ERP · تدقيق محاسبي · تحسين العمليات · لايبزيغ ·',
   de: 'ausgewählte projekte · finanzlösungen · full-stack-entwickler · erp-systeme · buchhaltungsprüfung · optimierung · leipzig ·'
 };
+
+/** What the browser can tell about a visit, for the optional Telegram visit alert (no cookies, no fingerprinting). */
+export function collectVisitInfo(lang: Lang) {
+  const info: Record<string, string> = { lang };
+  try {
+    info.page = location.pathname + location.hash;
+    const params = new URLSearchParams(location.search);
+    info.utm = ['utm_source', 'utm_medium', 'utm_campaign', 'ref']
+      .map((key) => (params.get(key) ? `${key.replace('utm_', '')}=${params.get(key)}` : ''))
+      .filter(Boolean)
+      .join(' ');
+    // Only report other sites; internal navigation is not interesting
+    if (document.referrer && new URL(document.referrer).host !== location.host) info.referrer = document.referrer;
+    info.screen = `${screen.width}x${screen.height}`;
+    info.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    info.languages = (navigator.languages || [navigator.language]).slice(0, 3).join(', ');
+  } catch { /* best effort */ }
+  return info;
+}

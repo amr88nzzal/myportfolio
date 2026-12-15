@@ -7,6 +7,7 @@ import fs from 'fs';
 import crypto from 'crypto';
 import {
   safeEqual, escapeHtml, EMAIL_PATTERN, sanitizeTelegramToken, isBotUserAgent,
+  describeUserAgent, countryFlag, cleanText,
   createSessionTokens, createRateLimiter, detectImageType, orphanedUploads
 } from './backend/utils';
 
@@ -33,8 +34,8 @@ app.use((req, res, next) => {
     // After checking the console on all pages, rename the header to Content-Security-Policy to enforce it.
     res.setHeader(
       'Content-Security-Policy-Report-Only',
-      "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-      "font-src 'self' https://fonts.gstatic.com data:; script-src 'self'; connect-src 'self'; " +
+      "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; " +
+      "font-src 'self' data:; script-src 'self'; connect-src 'self'; " +
       "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
     );
   }
@@ -569,19 +570,51 @@ app.get('/api/github', rateLimit('github', 60, 60 * 60 * 1000), async (req, res)
   }
 });
 
-// Optional silent visit alert (once per hour per IP, only if enabled in the CMS)
+// Optional silent visit alert (once per hour per IP, only if enabled in the CMS).
+// Location comes from Cloudflare headers only (no third-party IP lookup):
+// CF-IPCountry is always sent; city/region need Cloudflare's "Add visitor location headers" Managed Transform.
 app.post('/api/visit', rateLimit('visit', 1, 60 * 60 * 1000), async (req, res) => {
   try {
-    const isBot = isBotUserAgent(req.headers['user-agent']);
-    if (!isBot && readIntegrations().visitAlertsEnabled) {
-      const lang = ['en', 'ar', 'de'].includes(req.body?.lang) ? req.body.lang : 'en';
-      await sendServerTelegram(`👁 <b>New Portfolio Session</b>\nTime: ${new Date().toISOString()}\nLanguage: ${lang}`);
+    const ua = req.headers['user-agent'];
+    if (!isBotUserAgent(ua) && readIntegrations().visitAlertsEnabled) {
+      const header = (name: string) => cleanText(decodeHeader(req.headers[name]), 80);
+      const body = req.body || {};
+      const lang = ['en', 'ar', 'de'].includes(body.lang) ? body.lang : 'en';
+      const { browser, os, device } = describeUserAgent(ua);
+
+      const country = header('cf-ipcountry');
+      const place = [header('cf-ipcity'), header('cf-region'), country].filter(Boolean).join(', ');
+      const referrer = cleanText(body.referrer, 200);
+      const lines: Array<[string, string]> = [
+        ['🕒 Time', new Date().toLocaleString('en-GB', { timeZone: 'Europe/Berlin' }) + ' (Berlin)'],
+        ['🌍 Location', `${countryFlag(country)} ${place || 'Unknown'}`.trim()],
+        ['🌐 IP', clientIp(req)],
+        ['💻 Device', `${device} · ${os} · ${browser}`],
+        ['🖥 Screen', cleanText(body.screen, 20)],
+        ['🕰 Timezone', cleanText(body.timezone, 60)],
+        ['🗣 Browser languages', cleanText(body.languages, 60) || header('accept-language')],
+        ['🔤 Site language', lang],
+        ['🔗 Came from', referrer || 'Direct / unknown'],
+        ['📣 Campaign', cleanText(body.utm, 150)],
+        ['📄 Page', cleanText(body.page, 150)],
+      ];
+      const text = lines
+        .filter(([, value]) => value)
+        .map(([label, value]) => `<b>${label}:</b> ${escapeHtml(value)}`)
+        .join('\n');
+      await sendServerTelegram(`👁 <b>New Portfolio Visit</b>\n\n${text}`);
     }
     return res.json({ success: true });
   } catch {
     return res.json({ success: true });
   }
 });
+
+/** Cloudflare sends some location headers URL-encoded (e.g. "M%C3%BCnchen"). */
+function decodeHeader(value: string | string[] | undefined): string {
+  const raw = Array.isArray(value) ? value[0] : value || '';
+  try { return decodeURIComponent(raw); } catch { return raw; }
+}
 
 // API: Send Email Alert (via SMTP Nodemailer or Logger)
 app.post('/api/notify-email', requireAdmin, async (req, res) => {

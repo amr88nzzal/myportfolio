@@ -40,6 +40,51 @@ export function isBotUserAgent(userAgent: string | undefined): boolean {
   return !ua || /bot|crawl|spider|slurp|preview|monitor|uptime|curl|wget|python-requests|headless|lighthouse|facebookexternalhit/i.test(ua);
 }
 
+/** Rough browser / OS / device summary from a User-Agent string (no external library). */
+export function describeUserAgent(userAgent: string | undefined): { browser: string; os: string; device: string } {
+  const ua = String(userAgent || '');
+  const pick = (rules: Array<[RegExp, string]>, fallback: string) => {
+    for (const [re, name] of rules) {
+      const m = ua.match(re);
+      if (m) return m[1] ? `${name} ${m[1]}` : name;
+    }
+    return fallback;
+  };
+  const browser = pick([
+    [/Edg(?:e|A|iOS)?\/(\d+)/, 'Edge'],
+    [/OPR\/(\d+)/, 'Opera'],
+    [/SamsungBrowser\/(\d+)/, 'Samsung Internet'],
+    [/Firefox\/(\d+)/, 'Firefox'],
+    [/FxiOS\/(\d+)/, 'Firefox'],
+    [/CriOS\/(\d+)/, 'Chrome'],
+    [/Chrome\/(\d+)/, 'Chrome'],
+    [/Version\/(\d+)[\d.]* (?:Mobile\/\S+ )?Safari/, 'Safari'],
+  ], 'Unknown browser');
+  const os = pick([
+    [/Windows NT 10/, 'Windows 10/11'],
+    [/Windows NT/, 'Windows'],
+    [/(?:iPhone|iPad|iPod).*? OS (\d+)/, 'iOS'],
+    [/Android (\d+)/, 'Android'],
+    [/Mac OS X/, 'macOS'],
+    [/CrOS/, 'ChromeOS'],
+    [/Linux/, 'Linux'],
+  ], 'Unknown OS');
+  const device = /iPad|Tablet/i.test(ua) ? 'Tablet' : /Mobi|iPhone|Android/i.test(ua) ? 'Mobile' : 'Desktop';
+  return { browser, os, device };
+}
+
+/** Country code (e.g. "DE") to a flag emoji; empty for unknown codes such as "XX" or "T1" (Tor). */
+export function countryFlag(code: string | undefined): string {
+  const cc = String(code || '').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(cc) || cc === 'XX' || cc === 'T1') return '';
+  return String.fromCodePoint(...[...cc].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+}
+
+/** Keeps a short, single-line value from untrusted input (headers or request body). */
+export function cleanText(value: unknown, max = 120): string {
+  return String(value ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, max);
+}
+
 // ---------------------------------------------------------------------------
 // Admin session tokens: "<expiry-ms>.<HMAC-SHA256(expiry)>"
 // ---------------------------------------------------------------------------

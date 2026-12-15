@@ -7,7 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { ChevronUp } from 'lucide-react';
 import { initialPortfolioData } from './data';
 import { translations } from './i18n';
-import { Lang, detectInitialLang } from './lib/helpers';
+import { Lang, detectInitialLang, collectVisitInfo } from './lib/helpers';
 import SiteFooter from './components/SiteFooter';
 import ContactSection from './components/ContactSection';
 import GithubSection from './components/GithubSection';
@@ -310,7 +310,7 @@ export default function App() {
       fetch('/api/visit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lang })
+        body: JSON.stringify(collectVisitInfo(lang))
       }).catch(() => {});
     }, 2000);
     return () => clearTimeout(timer);
