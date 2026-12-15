@@ -67,7 +67,7 @@ export default function AdminPanel({ adminCode, adminError, adminTab, customPort
   return (
     <>
       {showAdminPanel && (
-        <div className="bg-[#FAF9F5] dark:bg-[#121217] border-b border-slate-200 dark:border-slate-800/80 py-6 px-4 transition-colors print:hidden">
+        <div className="bg-[#FAF9F5] dark:bg-[#0F1729] border-b border-slate-200 dark:border-slate-800/80 py-6 px-4 transition-colors print:hidden">
           <div className="max-w-6xl mx-auto">
             <div className="flex justify-between items-center mb-4 pb-2 border-b border-slate-200 dark:border-slate-800/60">
               <div className="flex items-center gap-2 font-mono">
@@ -85,7 +85,7 @@ export default function AdminPanel({ adminCode, adminError, adminTab, customPort
             </div>
 
             {!isAdminUnlocked ? (
-              <form onSubmit={handleUnlockAdmin} className="max-w-sm mx-auto p-6 bg-white dark:bg-[#181822] rounded-xl border border-slate-200 dark:border-slate-800/60 text-center shadow-md space-y-3">
+              <form onSubmit={handleUnlockAdmin} className="max-w-sm mx-auto p-6 bg-white dark:bg-[#16213A] rounded-xl border border-slate-200 dark:border-slate-800/60 text-center shadow-md space-y-3">
                 <Lock className="mx-auto text-amber-600 animate-pulse" size={24} />
                 <p className="text-xs text-slate-600 dark:text-zinc-400">{translations[lang].adminCodePrompt}</p>
 

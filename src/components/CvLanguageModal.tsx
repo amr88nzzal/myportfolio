@@ -16,7 +16,7 @@ export default function CvLanguageModal({ downloadCvFile, handlePrintCV, lang, s
     <>
       {showCvModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 print:hidden" style={{ direction: lang === 'ar' ? 'rtl' : 'ltr' }}>
-          <div className="bg-white dark:bg-[#14141d] max-w-lg w-full rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 text-center">
+          <div className="bg-white dark:bg-[#111A2E] max-w-lg w-full rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 text-center">
             <div className="flex justify-between items-center border-b pb-2">
               <span className="text-xs font-mono text-amber-600 font-bold uppercase tracking-wider">{lang === 'ar' ? 'مركز السيرة الذاتية' : lang === 'de' ? 'Bewerbungs-Center' : 'CV Document Center'}</span>
               <button onClick={() => setShowCvModal(false)} className="text-slate-400 hover:text-black"><X size={18}/></button>

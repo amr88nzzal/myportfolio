@@ -16,7 +16,7 @@ interface AdminProfileTabProps {
 export default function AdminProfileTab({ customPortrait, handlePortraitPick, handleUpdateProfile, isUploadingImage, portfolio, setCustomPortrait, tr3 }: AdminProfileTabProps) {
   return (
     <>
-      <form onSubmit={handleUpdateProfile} className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white dark:bg-[#181822] p-6 rounded-xl border border-slate-200 dark:border-slate-800/60">
+      <form onSubmit={handleUpdateProfile} className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white dark:bg-[#16213A] p-6 rounded-xl border border-slate-200 dark:border-slate-800/60">
         <div className="space-y-3">
           <p className="text-xs font-bold uppercase text-amber-600 border-b pb-1">Core Info</p>
           <div>

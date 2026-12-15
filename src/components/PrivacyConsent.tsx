@@ -107,7 +107,7 @@ export default function PrivacyConsent({ lang, textDirection, onChange }: Privac
     <>
       {showBanner && !showSettings && (
         <div role="region" aria-label={t.title[lang]} dir={textDirection}
-          className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:end-6 sm:max-w-md z-[60] bg-white dark:bg-[#14141C] border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl p-5 print:hidden">
+          className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:end-6 sm:max-w-md z-[60] bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl p-5 print:hidden">
           <div className="flex items-center gap-2 mb-2">
             <ShieldCheck size={18} className="text-amber-600" aria-hidden="true" />
             <h2 className="text-sm font-bold">{t.title[lang]}</h2>
@@ -124,7 +124,7 @@ export default function PrivacyConsent({ lang, textDirection, onChange }: Privac
       {showSettings && (
         <div className="fixed inset-0 z-[70] bg-black/50 flex items-end sm:items-center justify-center p-4 print:hidden" onClick={() => setShowSettings(false)}>
           <div role="dialog" aria-modal="true" aria-labelledby="privacy-title" dir={textDirection} onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#14141C] rounded-xl shadow-2xl p-6">
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#111A2E] rounded-xl shadow-2xl p-6">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-2">
                 <ShieldCheck size={20} className="text-amber-600" aria-hidden="true" />

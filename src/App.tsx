@@ -15,6 +15,7 @@ import SkillsSection from './components/SkillsSection';
 import ExperienceSection from './components/ExperienceSection';
 import ProjectsSection from './components/ProjectsSection';
 import MarqueeRibbon from './components/MarqueeRibbon';
+import LedgerPattern from './components/LedgerPattern';
 import HeroSection from './components/HeroSection';
 import CvLanguageModal from './components/CvLanguageModal';
 import AutoReplyPopup from './components/AutoReplyPopup';
@@ -710,7 +711,7 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-screen bg-mesh-gradient text-slate-900 dark:bg-[#0D0D11] dark:text-zinc-100 flex flex-col transition-colors duration-300`} dir={textDirection}>
+    <div className={`min-h-screen bg-mesh-gradient text-slate-900 dark:bg-[#0A1020] dark:text-zinc-100 flex flex-col transition-colors duration-300`} dir={textDirection}>
       
       {/* EXCLUSIVE PRINT RESUME SHEETS: Highly Styled Print layout hidden in Browser */}
       <PrintableCv
@@ -824,8 +825,10 @@ export default function App() {
         />
       </div>
 
-      {/* MAIN VIEW */}
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 w-full space-y-20 print:hidden">
+      {/* MAIN VIEW, over a faint symbol pattern */}
+      <div className="relative flex-1 print:hidden">
+      <LedgerPattern variant="subtle" />
+      <main className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 w-full space-y-20">
 
         {/* DEMO PROJECTS */}
         <ProjectsSection
@@ -870,6 +873,7 @@ export default function App() {
         />
 
       </main>
+      </div>
 
       {showBackToTop && (
         <button

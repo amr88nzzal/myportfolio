@@ -17,7 +17,7 @@ export default function AdminSkillsTab({ editingSkillCat, handleSaveSkillCategor
       <div className="space-y-4">
         <span className="text-xs font-bold font-mono block">Skill Categories & Proficiencies</span>
         {editingSkillCat ? (
-          <form onSubmit={handleSaveSkillCategory} className="bg-white dark:bg-[#181822] p-5 rounded-xl border-2 border-amber-600/30 space-y-4 shadow-md">
+          <form onSubmit={handleSaveSkillCategory} className="bg-white dark:bg-[#16213A] p-5 rounded-xl border-2 border-amber-600/30 space-y-4 shadow-md">
             <div className="border-b pb-2">
               <span className="text-xs font-bold text-amber-600">Editing: {editingSkillCat.title[lang]}</span>
             </div>
@@ -72,7 +72,7 @@ export default function AdminSkillsTab({ editingSkillCat, handleSaveSkillCategor
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {portfolio.skills.map((sc) => (
-              <div key={sc.id} className="p-4 bg-white dark:bg-[#181822] rounded-xl border flex justify-between items-center shadow-sm">
+              <div key={sc.id} className="p-4 bg-white dark:bg-[#16213A] rounded-xl border flex justify-between items-center shadow-sm">
                 <div>
                   <p className="text-xs font-bold">{sc.title[lang]}</p>
                   <p className="text-[10px] text-slate-400 mt-0.5">{sc.skills.length} Items</p>

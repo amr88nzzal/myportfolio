@@ -15,7 +15,7 @@ interface AdminIntegrationsTabProps {
 export default function AdminIntegrationsTab({ handleUpdateIntegrations, integrationsStatus, messages, portfolio, tr3, triggerTestEmail, triggerTestTelegram }: AdminIntegrationsTabProps) {
   return (
     <>
-      <form onSubmit={handleUpdateIntegrations} className="space-y-4 bg-white dark:bg-[#181822] p-6 rounded-xl border border-slate-200 dark:border-slate-800/60">
+      <form onSubmit={handleUpdateIntegrations} className="space-y-4 bg-white dark:bg-[#16213A] p-6 rounded-xl border border-slate-200 dark:border-slate-800/60">
         <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
           {tr3('Bot token, chat ID and mail login are kept on the server in the .env file (never in the browser). Here you only switch alerts on or off.', 'توكن البوت ومعرّف المحادثة وبيانات البريد محفوظة على الخادم في ملف .env (وليس في المتصفح). هنا فقط تفعّل التنبيهات أو توقفها.', 'Bot-Token, Chat-ID und Mail-Zugang liegen auf dem Server in der .env-Datei (nie im Browser). Hier schalten Sie Benachrichtigungen nur ein oder aus.')}
         </p>

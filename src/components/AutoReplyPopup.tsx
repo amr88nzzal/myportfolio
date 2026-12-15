@@ -15,7 +15,7 @@ export default function AutoReplyPopup({ lang, lastSubmittedMessage, setShowAuto
   return (
     <>
       {showAutoReply && lastSubmittedMessage && (
-        <div className="fixed bottom-6 end-6 z-50 max-w-sm w-full bg-white dark:bg-[#14141C] border-s-4 border-amber-600 p-4 rounded-e-xl shadow-2xl animate-bounce print:hidden" style={{ direction: textDirection }}>
+        <div className="fixed bottom-6 end-6 z-50 max-w-sm w-full bg-white dark:bg-[#111A2E] border-s-4 border-amber-600 p-4 rounded-e-xl shadow-2xl animate-bounce print:hidden" style={{ direction: textDirection }}>
           <div className="flex gap-3">
             <div className="bg-amber-100 dark:bg-amber-950/40 p-1.5 rounded-lg h-8 w-8 flex items-center justify-center shrink-0">
               <MessageSquare className="text-amber-700 dark:text-amber-400" size={16} />

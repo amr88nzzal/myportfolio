@@ -24,7 +24,7 @@ export default function ExperienceSection({ activeExperienceTab, getFilteredExpe
           <p className="text-xs text-slate-500 dark:text-zinc-400">{translations[lang].experienceSub}</p>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-1 p-0.5 bg-slate-200/40 dark:bg-slate-900 rounded-lg max-w-md mx-auto border border-slate-200/50 dark:border-slate-800">
+        <div className="flex flex-wrap justify-center gap-1 p-0.5 bg-slate-100 dark:bg-slate-900 rounded-lg max-w-md mx-auto border border-slate-200/50 dark:border-slate-800">
           {['all', 'bmw', 'sahli', 'aljawaden', 'chief'].map((tab) => (
             <button 
               key={tab}
@@ -37,7 +37,7 @@ export default function ExperienceSection({ activeExperienceTab, getFilteredExpe
 
         <div className="max-w-3xl mx-auto space-y-4">
           {(activeExperienceTab === 'all' && !showAllExperience ? getFilteredExperiences().slice(0, 3) : getFilteredExperiences()).map((exp) => (
-            <div key={exp.id} className="group relative bg-white dark:bg-[#14141C] p-5 rounded-xl border border-slate-200 dark:border-slate-800/80 hover:border-amber-600/30 transition-all duration-300">
+            <div key={exp.id} className="group relative bg-white dark:bg-[#111A2E] p-5 rounded-xl border border-slate-200 dark:border-slate-800/80 hover:border-amber-600/30 transition-all duration-300">
               <div className="flex flex-col sm:flex-row gap-4 justify-between">
                 <div className="shrink-0 space-y-0.5">
                   <span className="font-mono text-xs font-bold text-amber-600 block"><bdi dir="ltr">{exp.period}</bdi></span>
@@ -62,7 +62,7 @@ export default function ExperienceSection({ activeExperienceTab, getFilteredExpe
           {activeExperienceTab === 'all' && getFilteredExperiences().length > 3 && (
             <button
               onClick={() => setShowAllExperience(!showAllExperience)}
-              className="w-full min-h-[44px] px-4 text-xs font-bold uppercase tracking-wider rounded-xl border border-slate-300/60 dark:border-slate-700 bg-white dark:bg-[#14141C] hover:border-amber-600/40 text-slate-700 dark:text-zinc-200 transition-colors"
+              className="w-full min-h-[44px] px-4 text-xs font-bold uppercase tracking-wider rounded-xl border border-slate-300/60 dark:border-slate-700 bg-white dark:bg-[#111A2E] hover:border-amber-600/40 text-slate-700 dark:text-zinc-200 transition-colors"
             >
               {showAllExperience
                 ? ({ en: 'Show fewer roles', ar: 'عرض أقل', de: 'Weniger anzeigen' }[lang])

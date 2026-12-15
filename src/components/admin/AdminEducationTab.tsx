@@ -35,7 +35,7 @@ export default function AdminEducationTab({ editingEdu, handleDeleteEducation, h
         </div>
 
         {editingEdu && (
-          <form onSubmit={handleSaveEducation} className="bg-white dark:bg-[#181822] p-5 rounded-xl border-2 border-amber-600/30 space-y-3 shadow-md">
+          <form onSubmit={handleSaveEducation} className="bg-white dark:bg-[#16213A] p-5 rounded-xl border-2 border-amber-600/30 space-y-3 shadow-md">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <input type="text" placeholder="Period (e.g., 2007 - 2011)" value={editingEdu.period} onChange={(e) => setEditingEdu({...editingEdu, period: e.target.value})} className="text-xs p-2 border rounded dark:bg-slate-900 dark:border-slate-700" />
             </div>
@@ -63,7 +63,7 @@ export default function AdminEducationTab({ editingEdu, handleDeleteEducation, h
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-60 overflow-y-auto">
           {portfolio.education.map((edu) => (
-            <div key={edu.id} className="p-3 bg-white dark:bg-[#181822] rounded-lg border flex justify-between items-center shadow-sm">
+            <div key={edu.id} className="p-3 bg-white dark:bg-[#16213A] rounded-lg border flex justify-between items-center shadow-sm">
               <div className="truncate pe-2">
                 <p className="text-xs font-bold truncate">{edu.degree[lang]}</p>
                 <p className="text-[10px] text-slate-400 truncate">{edu.school[lang]} &middot; {edu.period}</p>

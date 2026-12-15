@@ -1,37 +1,58 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 /**
- * Decorative background for dark brand bands: faint ledger rules plus a scatter of
- * accounting and programming symbols (∑ % ± = { } </> 0 1 …). Purely visual.
+ * Decorative background: faint ledger rules plus a scatter of accounting and
+ * programming symbols (∑, Dr | Cr, GL/AR/AP, binary, λ, </> …). Purely visual.
+ *
+ * variant="band"   – on the dark brand band (header/hero): gold glyphs.
+ * variant="subtle" – behind the page body: ink glyphs in light mode, gold in dark mode.
+ * Colors and opacities come from CSS variables in index.css (.ledger-band / .ledger-subtle).
  */
-const GLYPHS: Array<[string, number, number, number, number]> = [
-  // [glyph, x, y, rotation, size]
-  ['∑', 18, 44, -8, 30],
-  ['{ }', 120, 30, 0, 20],
-  ['%', 210, 70, 10, 24],
-  ['</>', 52, 120, 0, 18],
-  ['±', 160, 132, 0, 22],
-  ['Dr | Cr', 222, 150, 0, 14],
-  ['=', 98, 190, 0, 26],
-  ['0 1', 14, 214, 0, 16],
-  ['÷', 196, 214, 0, 24],
-  ['∆', 132, 262, -6, 22],
-  ['×', 40, 290, 0, 20],
-  ['()=>', 220, 286, 0, 15],
-  ['€', 268, 40, 0, 20],
-  ['#', 80, 78, 12, 18],
-  ['≈', 264, 236, 0, 20],
-  ['1,250.00', 150, 176, 0, 13],
+type Glyph = [text: string, x: number, y: number, rotate: number, size: number];
+
+const TILE_W = 440;
+const TILE_H = 420;
+
+const GLYPHS: Glyph[] = [
+  ['∑', 18, 48, -8, 32],
+  ['{ }', 120, 34, 0, 20],
+  ['GL', 214, 58, 0, 20],
+  ['%', 300, 40, 10, 24],
+  ['1010010110', 330, 96, 0, 12],
+  ['</>', 40, 118, 0, 18],
+  ['λ', 150, 120, 0, 28],
+  ['Dr | Cr', 236, 140, 0, 14],
+  ['AR', 392, 160, 0, 18],
+  ['±', 96, 178, 0, 22],
+  ['x => x * 1.19', 150, 206, 0, 13],
+  ['=', 330, 206, 0, 26],
+  ['0110', 14, 236, 0, 14],
+  ['AP', 288, 258, 0, 20],
+  ['÷', 214, 262, 0, 24],
+  ['1,250.00', 60, 290, 0, 13],
+  ['∆', 380, 286, -6, 22],
+  ['IFRS', 160, 318, 0, 14],
+  ['×', 30, 344, 0, 20],
+  ['()=>', 250, 340, 0, 15],
+  ['€', 350, 354, 0, 20],
+  ['#', 104, 380, 12, 18],
+  ['≠', 212, 396, 0, 20],
+  ['SUM(debit)', 286, 404, 0, 12],
+  ['01001', 8, 410, 0, 12],
+  ['≈', 406, 230, 0, 18],
+  ['λ', 410, 30, 0, 18],
+  ['VAT 19%', 50, 76, 0, 12],
 ];
 
-export default function LedgerPattern({ className = '' }: { className?: string }) {
+export default function LedgerPattern({ className = '', variant = 'band' }: { className?: string; variant?: 'band' | 'subtle' }) {
+  const id = useId().replace(/:/g, '');
   return (
-    <svg aria-hidden="true" className={`pointer-events-none absolute inset-0 h-full w-full ${className}`}>
+    <svg aria-hidden="true" className={`ledger-${variant} pointer-events-none absolute inset-0 h-full w-full ${className}`}>
       <defs>
-        <pattern id="ledger-rules" width="32" height="32" patternUnits="userSpaceOnUse">
-          <path d="M0 31.5H32" stroke="currentColor" strokeOpacity="0.06" />
+        <pattern id={`rules-${id}`} width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M0 31.5H32" className="ledger-rule" />
         </pattern>
-        <pattern id="ledger-glyphs" width="300" height="320" patternUnits="userSpaceOnUse">
+        <pattern id={`glyphs-${id}`} width={TILE_W} height={TILE_H} patternUnits="userSpaceOnUse">
           {GLYPHS.map(([g, x, y, r, size]) => (
             <text
               key={`${g}-${x}-${y}`}
@@ -39,9 +60,8 @@ export default function LedgerPattern({ className = '' }: { className?: string }
               y={y}
               fontSize={size}
               transform={r ? `rotate(${r} ${x} ${y})` : undefined}
-              fill="var(--gold)"
-              fillOpacity="0.13"
-              fontFamily="'IBM Plex Mono', 'Cairo', monospace"
+              className="ledger-glyph"
+              fontFamily="'IBM Plex Mono', monospace"
               fontWeight="600"
               direction="ltr"
             >
@@ -50,8 +70,8 @@ export default function LedgerPattern({ className = '' }: { className?: string }
           ))}
         </pattern>
       </defs>
-      <rect width="100%" height="100%" fill="url(#ledger-rules)" />
-      <rect width="100%" height="100%" fill="url(#ledger-glyphs)" />
+      <rect width="100%" height="100%" fill={`url(#rules-${id})`} />
+      <rect width="100%" height="100%" fill={`url(#glyphs-${id})`} />
     </svg>
   );
 }

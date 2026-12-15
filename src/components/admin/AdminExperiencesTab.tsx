@@ -36,7 +36,7 @@ export default function AdminExperiencesTab({ editingExp, handleDeleteExperience
         </div>
 
         {editingExp && (
-          <form onSubmit={handleSaveExperience} className="bg-white dark:bg-[#181822] p-5 rounded-xl border-2 border-amber-600/30 space-y-3 shadow-md">
+          <form onSubmit={handleSaveExperience} className="bg-white dark:bg-[#16213A] p-5 rounded-xl border-2 border-amber-600/30 space-y-3 shadow-md">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <input type="text" placeholder="Company" value={editingExp.company} onChange={(e) => setEditingExp({...editingExp, company: e.target.value})} className="text-xs p-2 border rounded dark:bg-slate-900 dark:border-slate-700" />
               <input type="text" placeholder="Period (e.g. 2024 - 2026)" value={editingExp.period} onChange={(e) => setEditingExp({...editingExp, period: e.target.value})} className="text-xs p-2 border rounded dark:bg-slate-900 dark:border-slate-700" />
@@ -65,7 +65,7 @@ export default function AdminExperiencesTab({ editingExp, handleDeleteExperience
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-60 overflow-y-auto">
           {portfolio.experiences.map((ex) => (
-            <div key={ex.id} className="p-3 bg-white dark:bg-[#181822] rounded-lg border flex justify-between items-center">
+            <div key={ex.id} className="p-3 bg-white dark:bg-[#16213A] rounded-lg border flex justify-between items-center">
               <div>
                 <p className="text-xs font-bold">{ex.company}</p>
                 <p className="text-[10px] text-gray-500">{ex.role[lang]}</p>

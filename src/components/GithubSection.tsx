@@ -14,7 +14,7 @@ interface GithubSectionProps {
 export default function GithubSection({ githubRepos, githubUser, lang, portfolio }: GithubSectionProps) {
   return (
     <>
-      <section id="github" className="bg-[#FAF9F5]/80 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 rounded-2xl max-w-4xl mx-auto space-y-6 shadow-sm">
+      <section id="github" className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 rounded-2xl max-w-4xl mx-auto space-y-6 shadow-sm">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-200 dark:border-slate-800/80">
           <div className="space-y-1">
             <h2 className="text-xl sm:text-2xl font-display font-bold tracking-tight flex items-center gap-2">
@@ -33,19 +33,19 @@ export default function GithubSection({ githubRepos, githubUser, lang, portfolio
 
         {/* GitHub Stats Cards Bar */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3 bg-white dark:bg-[#14141C] border border-slate-200 dark:border-slate-800 rounded-xl text-center">
+          <div className="p-3 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl text-center">
             <span className="text-[11px] font-mono text-slate-400 block uppercase">{lang === 'ar' ? 'المستودعات العامة' : lang === 'de' ? 'Öffentliche Repos' : 'Public Repos'}</span>
             <span className="text-lg font-bold text-amber-600 font-mono">{githubUser?.public_repos ?? '—'}</span>
           </div>
-          <div className="p-3 bg-white dark:bg-[#14141C] border border-slate-200 dark:border-slate-800 rounded-xl text-center">
+          <div className="p-3 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl text-center">
             <span className="text-[11px] font-mono text-slate-400 block uppercase">{lang === 'ar' ? 'المتابعون' : lang === 'de' ? 'Follower' : 'Followers'}</span>
             <span className="text-lg font-bold text-amber-600 font-mono">{githubUser?.followers ?? '—'}</span>
           </div>
-          <div className="p-3 bg-white dark:bg-[#14141C] border border-slate-200 dark:border-slate-800 rounded-xl text-center">
+          <div className="p-3 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl text-center">
             <span className="text-[11px] font-mono text-slate-400 block uppercase">{lang === 'ar' ? 'النشاط التراكمي' : lang === 'de' ? 'Aktivität' : 'Active Since'}</span>
             <span className="text-lg font-bold text-amber-600 font-mono">{githubUser?.created_at ? new Date(githubUser.created_at).getFullYear() : '—'}</span>
           </div>
-          <div className="p-3 bg-white dark:bg-[#14141C] border border-slate-200 dark:border-slate-800 rounded-xl text-center">
+          <div className="p-3 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl text-center">
             <span className="text-[11px] font-mono text-slate-400 block uppercase">{lang === 'ar' ? 'الموقع' : lang === 'de' ? 'Standort' : 'Location'}</span>
             <span className="text-sm font-bold text-slate-700 dark:text-zinc-200 truncate block mt-1">{githubUser?.location || 'Germany'}</span>
           </div>
@@ -55,7 +55,7 @@ export default function GithubSection({ githubRepos, githubUser, lang, portfolio
         {githubRepos.filter((r: any) => !r.fork).length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {githubRepos.filter((r: any) => !r.fork).slice(0, 6).map((repo: any) => (
-              <a key={repo.id} href={repo.html_url} target="_blank" rel="noopener noreferrer" className="block p-4 bg-white dark:bg-[#14141C] border border-slate-200 dark:border-slate-800 rounded-xl hover:border-amber-600/40 transition-colors space-y-2">
+              <a key={repo.id} href={repo.html_url} target="_blank" rel="noopener noreferrer" className="block p-4 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl hover:border-amber-600/40 transition-colors space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs font-bold text-amber-600 truncate">{repo.name}</span>
                   <ExternalLink size={12} className="text-slate-400 shrink-0" />

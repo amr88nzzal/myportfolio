@@ -21,10 +21,10 @@ export default function ProjectsSection({ lang, portfolio }: ProjectsSectionProp
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
           {portfolio.projects.map((project) => (
-            <div key={project.id} className="bg-white dark:bg-[#14141C] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/80 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div key={project.id} className="bg-white dark:bg-[#111A2E] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/80 flex flex-col justify-between hover:shadow-md transition-shadow">
               <div className="relative aspect-[4/3] bg-slate-50 dark:bg-slate-950 overflow-hidden border-b border-slate-200/60 dark:border-slate-800/60">
                 <img src={project.image} alt={project.title[lang]} loading="lazy" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" referrerPolicy="no-referrer" />
-                <span className="absolute top-3 end-3 bg-white/95 dark:bg-[#1A1A22]/95 border border-slate-200 dark:border-slate-800 text-[11px] font-bold px-2 py-0.5 rounded tracking-wide uppercase">
+                <span className="absolute top-3 end-3 bg-white/95 dark:bg-[#16213A]/95 border border-slate-200 dark:border-slate-800 text-[11px] font-bold px-2 py-0.5 rounded tracking-wide uppercase">
                   {project.category[lang]}
                 </span>
                 <span className="absolute top-3 start-3 bg-amber-600 text-white text-[11px] font-bold px-2 py-0.5 rounded tracking-wide uppercase">{{ en: 'Demo', ar: 'تجريبي', de: 'Demo' }[lang]}</span>

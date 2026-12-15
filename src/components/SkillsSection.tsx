@@ -21,7 +21,7 @@ export default function SkillsSection({ lang, portfolio }: SkillsSectionProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
           {portfolio.skills.map((category) => (
-            <div key={category.id} className="bg-white dark:bg-[#14141C] p-5 rounded-xl border border-slate-200 dark:border-slate-800/80 flex flex-col justify-between shadow-sm">
+            <div key={category.id} className="bg-white dark:bg-[#111A2E] p-5 rounded-xl border border-slate-200 dark:border-slate-800/80 flex flex-col justify-between shadow-sm">
               <div>
                 <h3 className="text-[11px] font-bold font-mono uppercase text-amber-600 tracking-wider mb-4 border-b border-slate-200/40 dark:border-slate-800 pb-1.5 flex items-center gap-1.5">
                   <Check size={12} />
@@ -46,7 +46,7 @@ export default function SkillsSection({ lang, portfolio }: SkillsSectionProps) {
         </div>
 
         {/* Academic & Languages Dual Bento */}
-        <div className="max-w-5xl mx-auto bg-slate-100/40 dark:bg-[#101015] p-6 rounded-xl border border-slate-200 dark:border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="max-w-5xl mx-auto bg-white dark:bg-[#111A2E] p-6 rounded-xl border border-slate-200 dark:border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <h3 className="text-[11px] font-bold uppercase tracking-widest text-amber-600 mb-3 flex items-center gap-1.5">
               <GraduationCap size={15} />

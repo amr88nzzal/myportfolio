@@ -64,7 +64,7 @@
     --font-latin-body: 'Plus Jakarta Sans', sans-serif;
     --font-latin-display: 'Playfair Display', serif;
     --font-arabic: 'Cairo', sans-serif;
-    --font-mono: 'IBM Plex Mono', monospace;
+    --font-mono: 'IBM Plex Mono', 'Cairo', monospace;
   }
 
   :focus-visible {
@@ -83,7 +83,7 @@
   }
 
   .dark body {
-    background-color: #0E0E11;
+    background-color: #0A1020;
     color: #F4F4F5;
   }
 
@@ -118,12 +118,12 @@
 }
 
 .dark .bg-mesh-gradient {
-  background-color: #0E0E11; /* Velvety Dark Obsidian Charcoal - Low Contrast, High Eye-Care */
+  background-color: #0A1020; /* Velvety Dark Obsidian Charcoal - Low Contrast, High Eye-Care */
   background-image: 
-    radial-gradient(at 0% 0%, rgba(146, 64, 14, 0.04) 0px, transparent 50%),
+    radial-gradient(at 0% 0%, rgba(34, 64, 122, 0.04) 0px, transparent 50%),
     radial-gradient(at 50% 0%, rgba(15, 15, 20, 0.1) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(146, 64, 14, 0.03) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, rgba(146, 64, 14, 0.04) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(34, 64, 122, 0.03) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(34, 64, 122, 0.04) 0px, transparent 50%),
     radial-gradient(at 100% 100%, rgba(20, 20, 25, 0.1) 0px, transparent 50%);
 }
 
@@ -168,3 +168,33 @@
     animation: none;
   }
 }
+
+/* Symbol pattern (LedgerPattern). Band = dark brand areas; subtle = page body.
+   Light mode uses brand ink, dark mode uses gold, both kept faint so text stays readable. */
+.ledger-glyph { fill: var(--glyph-color); fill-opacity: var(--glyph-opacity); }
+.ledger-rule { stroke: var(--rule-color); stroke-opacity: var(--rule-opacity); }
+
+.ledger-band {
+  --glyph-color: var(--gold);
+  --glyph-opacity: 0.14;
+  --rule-color: #fff;
+  --rule-opacity: 0.06;
+}
+
+.ledger-subtle {
+  --glyph-color: var(--brand-700);
+  --glyph-opacity: 0.075;
+  --rule-color: var(--brand-700);
+  --rule-opacity: 0.045;
+}
+
+.dark .ledger-subtle {
+  --glyph-color: var(--gold);
+  --glyph-opacity: 0.06;
+  --rule-color: #fff;
+  --rule-opacity: 0.03;
+}
+
+/* Arabic words inside monospace labels fall back to Cairo; letter-spacing would
+   break the joined Arabic letters, so drop it on RTL pages. */
+[dir="rtl"] .font-mono { letter-spacing: 0; }

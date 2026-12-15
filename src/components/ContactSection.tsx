@@ -20,7 +20,7 @@ export default function ContactSection({ contactForm, handleContactSubmit, isSen
     <>
       <section id="contact" className="max-w-3xl mx-auto">
         <p className="font-mono text-xs font-bold text-gold-deep dark:text-gold mb-2" aria-hidden="true"><span dir="ltr">04 {'=>'}</span></p>
-        <div className="bg-white dark:bg-[#14141C] p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm space-y-6">
+        <div className="bg-white dark:bg-[#111A2E] p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm space-y-6">
           <div className="pb-4 border-b border-slate-100 dark:border-slate-800">
             <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-white">{translations[lang].contactHeader}</h2>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">{translations[lang].contactSub}</p>
