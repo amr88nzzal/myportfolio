@@ -812,20 +812,20 @@ export default function App() {
         showCvModal={showCvModal}
       />
 
-      {/* MAIN VIEW */}
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-16 print:hidden">
-
-        {/* HERO SECTION */}
+      {/* HERO + RIBBON: full-width brand band */}
+      <div className="print:hidden">
         <HeroSection
           lang={lang}
           portfolio={portfolio}
           setShowCvModal={setShowCvModal}
         />
-
-        {/* MARQUEE RIBBON */}
         <MarqueeRibbon
           lang={lang}
         />
+      </div>
+
+      {/* MAIN VIEW */}
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 w-full space-y-20 print:hidden">
 
         {/* DEMO PROJECTS */}
         <ProjectsSection

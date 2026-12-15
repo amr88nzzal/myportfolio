@@ -5,13 +5,20 @@ interface MarqueeRibbonProps {
   lang: Lang;
 }
 
+const SYMBOLS = ['∑', '</>', '%', '{ }', '±', '=>', '÷', '01'];
+
 export default function MarqueeRibbon({ lang }: MarqueeRibbonProps) {
+  const items = tickerText[lang].split('·').map((s) => s.trim()).filter(Boolean);
   return (
     <>
-      <div dir="ltr" aria-hidden="true" className="w-full overflow-hidden bg-white dark:bg-slate-900/60 text-amber-700 dark:text-amber-500 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 relative print:hidden">
-        <div className="animate-marquee whitespace-nowrap flex items-center gap-12 text-[11px] font-bold tracking-widest uppercase font-mono">
-          <span>{tickerText[lang]}</span>
-          <span>{tickerText[lang]}</span>
+      <div dir="ltr" aria-hidden="true" className="w-full overflow-hidden bg-brand-950 text-white/85 py-3 border-y border-white/10 relative print:hidden">
+        <div className={`animate-marquee whitespace-nowrap flex items-center gap-5 text-xs font-bold ${lang === 'ar' ? '' : 'uppercase tracking-widest font-mono'}`}>
+          {[0, 1].map((copy) => items.map((item, i) => (
+            <React.Fragment key={`${copy}-${i}`}>
+              <span dir="auto">{item}</span>
+              <span className="font-mono text-gold text-sm">{SYMBOLS[i % SYMBOLS.length]}</span>
+            </React.Fragment>
+          )))}
         </div>
       </div>
     </>

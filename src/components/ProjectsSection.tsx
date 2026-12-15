@@ -13,8 +13,9 @@ export default function ProjectsSection({ lang, portfolio }: ProjectsSectionProp
   return (
     <>
       <section id="projects" className="space-y-6">
-        <div className="text-center max-w-2xl mx-auto space-y-1">
-          <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight">{translations[lang].projectsHeader}</h2>
+        <div className="max-w-6xl mx-auto space-y-1 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <p className="font-mono text-xs font-bold text-gold-deep dark:text-gold" aria-hidden="true"><span dir="ltr">01 {'</>'}</span></p>
+          <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-brand-900 dark:text-white">{translations[lang].projectsHeader}</h2>
           <p className="text-xs text-slate-500 dark:text-zinc-400">{translations[lang].projectsSub}</p>
         </div>
 
