@@ -45,6 +45,7 @@ interface AdminPanelProps {
   messages: ContactMessage[];
   otpStatus: any;
   portfolio: PortfolioData;
+  restoreMessage: (...args: any[]) => any;
   setAdminCode: (value: any) => void;
   setAdminTab: (value: any) => void;
   setCustomPortrait: (value: any) => void;
@@ -63,7 +64,7 @@ interface AdminPanelProps {
   uploadImageFile: (...args: any[]) => any;
 }
 
-export default function AdminPanel({ adminCode, adminError, adminTab, customPortrait, deleteMessage, editingEdu, editingExp, editingProj, editingSkillCat, handleDeleteEducation, handleDeleteExperience, handleDeleteProject, handlePortraitPick, handleRequestOtp, handleResetToDefault, handleSaveEducation, handleSaveExperience, handleSaveProject, handleSaveSkillCategory, handleUnlockAdmin, handleUpdateIntegrations, handleUpdateProfile, integrationsStatus, isAdminUnlocked, isSendingOtp, isUploadingImage, lang, loadMessages, lockAdmin, markMessageRead, messages, otpStatus, portfolio, setAdminCode, setAdminTab, setCustomPortrait, setEditingEdu, setEditingExp, setEditingProj, setEditingSkillCat, setIsEditingNewEdu, setIsEditingNewExp, setIsEditingNewProj, setShowAdminPanel, showAdminPanel, tr3, triggerTestEmail, triggerTestTelegram, uploadImageFile }: AdminPanelProps) {
+export default function AdminPanel({ adminCode, adminError, adminTab, customPortrait, deleteMessage, editingEdu, editingExp, editingProj, editingSkillCat, handleDeleteEducation, handleDeleteExperience, handleDeleteProject, handlePortraitPick, handleRequestOtp, handleResetToDefault, handleSaveEducation, handleSaveExperience, handleSaveProject, handleSaveSkillCategory, handleUnlockAdmin, handleUpdateIntegrations, handleUpdateProfile, integrationsStatus, isAdminUnlocked, isSendingOtp, isUploadingImage, lang, loadMessages, lockAdmin, markMessageRead, messages, otpStatus, portfolio, restoreMessage, setAdminCode, setAdminTab, setCustomPortrait, setEditingEdu, setEditingExp, setEditingProj, setEditingSkillCat, setIsEditingNewEdu, setIsEditingNewExp, setIsEditingNewProj, setShowAdminPanel, showAdminPanel, tr3, triggerTestEmail, triggerTestTelegram, uploadImageFile }: AdminPanelProps) {
   return (
     <>
       {showAdminPanel && (
@@ -145,7 +146,7 @@ export default function AdminPanel({ adminCode, adminError, adminTab, customPort
                     Telegram Alerts
                   </button>
                   <button onClick={() => setAdminTab('inbox')} className={`px-3 py-1.5 text-xs font-bold rounded relative ${adminTab === 'inbox' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'}`}>
-                    Inbox ({messages.filter(m => !m.isRead).length})
+                    Inbox ({messages.filter(m => !m.isRead && m.status !== 'spam').length})
                   </button>
                 </div>
 
@@ -236,6 +237,7 @@ export default function AdminPanel({ adminCode, adminError, adminTab, customPort
                     loadMessages={loadMessages}
                     markMessageRead={markMessageRead}
                     messages={messages}
+                    restoreMessage={restoreMessage}
                     tr3={tr3}
                   />
                 )}

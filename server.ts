@@ -10,6 +10,15 @@ import {
   describeUserAgent, countryFlag, cleanText,
   createSessionTokens, createRateLimiter, detectImageType, orphanedUploads
 } from './backend/utils';
+import {
+  CONTACT_CHALLENGE_MAX_ATTEMPTS, CONTACT_FORM_MIN_AGE_MS, CONTACT_FORM_TOKEN_TTL_MS,
+  CONTACT_SPAM_SCORE, canSendContactNotification, consumeContactFormToken,
+  contactFingerprints, emptyContactGuardState, evaluateContactGuard,
+  hashGuardValue, issueContactChallenge, issueContactFormToken,
+  normalizeContactGuardState, pruneContactGuardState, recordContactChallengeAttempt,
+  retainContactMessages, scoreContactMessage, verifyContactChallenge,
+  verifyContactFormToken, type ContactGuardState
+} from './backend/contactGuard';
 
 dotenv.config();
 
@@ -43,10 +52,19 @@ app.use((req, res, next) => {
   next();
 });
 
-// Large bodies only where really needed (admin-only routes); small limit everywhere else
+// Large bodies only where really needed (admin-only routes); small limit everywhere else.
+// The public contact form gets a much tighter limit than the general API.
+app.use('/api/contact', express.json({ limit: '16kb' }));
 app.use('/api/upload-image', express.json({ limit: '8mb' }));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use((err: any, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'Request body too large.' });
+  if (err?.type === 'entity.parse.failed' || err instanceof SyntaxError) {
+    return res.status(400).json({ error: 'Invalid JSON body.' });
+  }
+  return next(err);
+});
 
 // ---------------------------------------------------------------------------
 // Security helpers: rate limiting + signed admin session tokens
@@ -255,6 +273,29 @@ if (!fs.existsSync(dataDir)) {
 }
 const portfolioStorePath = path.join(dataDir, 'portfolio-store.json');
 const messagesStorePath = path.join(dataDir, 'messages-store.json');
+const contactGuardStorePath = path.join(dataDir, 'contact-guard.json');
+
+// Persistent contact anti-spam state. It contains only HMAC hashes and
+// timestamps (never a raw visitor IP or e-mail address) and lives in data/,
+// which is gitignored and on the persistent Docker volume in production.
+function readContactGuardState(now: number = Date.now()): ContactGuardState {
+  try {
+    if (fs.existsSync(contactGuardStorePath)) {
+      return normalizeContactGuardState(JSON.parse(fs.readFileSync(contactGuardStorePath, 'utf-8')), now);
+    }
+  } catch { /* unreadable guard state: start clean rather than breaking the form */ }
+  return emptyContactGuardState();
+}
+
+function writeJsonAtomic(filePath: string, value: unknown): void {
+  const temporaryPath = `${filePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+  fs.writeFileSync(temporaryPath, JSON.stringify(value, null, 2), 'utf-8');
+  fs.renameSync(temporaryPath, filePath);
+}
+
+function writeContactGuardState(state: ContactGuardState, now: number = Date.now()): void {
+  writeJsonAtomic(contactGuardStorePath, pruneContactGuardState(state, now));
+}
 
 // API: Get Persisted Portfolio Data
 app.get('/api/portfolio', (req, res) => {
@@ -366,6 +407,16 @@ app.delete('/api/messages/:id', requireAdmin, (req, res) => {
   return res.json({ success: true });
 });
 
+// Move a quarantined message back to the normal inbox (false-positive recovery)
+app.patch('/api/messages/:id/not-spam', requireAdmin, (req, res) => {
+  const msgs = readMessages();
+  const idx = msgs.findIndex((m) => m.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Message not found' });
+  msgs[idx] = { ...msgs[idx], status: 'inbox', isRead: false };
+  writeJsonAtomic(messagesStorePath, retainContactMessages(msgs));
+  return res.json({ success: true });
+});
+
 // Which server-side integrations are configured (booleans only, never the secrets)
 app.get('/api/integrations-status', requireAdmin, (req, res) => {
   res.json({
@@ -436,62 +487,260 @@ async function sendServerEmail(subject: string, body: string, toOverride?: strin
 }
 
 
-// Contact form: appends one message server-side (visitors can never read or overwrite the inbox)
-app.post('/api/contact', rateLimit('contact', 5, 60 * 60 * 1000), async (req, res) => {
+// ---------------------------------------------------------------------------
+// Contact form anti-spam (fully self-hosted; no third-party challenge service)
+// ---------------------------------------------------------------------------
+// The browser first fetches a signed, single-use form token. It must be at
+// least CONTACT_FORM_MIN_AGE_MS old when submitted, which stops direct POSTs
+// and instant bot submissions without showing anything to a normal visitor.
+app.get('/api/contact-token', rateLimit('contact-token', 30, 60 * 60 * 1000), (_req, res) => {
+  const issued = issueContactFormToken(SESSION_SECRET);
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({
+    success: true,
+    formToken: issued.token,
+    minAgeMs: issued.minAgeMs,
+    expiresInMs: CONTACT_FORM_TOKEN_TTL_MS
+  });
+});
+
+const CONTACT_ALLOWED_FIELDS = new Set([
+  'name', 'email', 'subject', 'message', 'website',
+  'formToken', 'challengeToken', 'challengeAnswer'
+]);
+
+function publicContactMessage(message: any) {
+  // Never tell the submitter whether a message was quarantined or deduplicated.
+  return {
+    id: message.id,
+    name: message.name,
+    email: message.email,
+    subject: message.subject,
+    message: message.message,
+    date: message.date,
+    isRead: message.isRead
+  };
+}
+
+// Contact form: appends one message server-side (visitors can never read or overwrite the inbox).
+// The in-memory limiter is only a coarse abuse bound; the persistent guard
+// below enforces 3/hour per IP and 2/day per e-mail across restarts.
+app.post('/api/contact', rateLimit('contact', 10, 60 * 60 * 1000), async (req, res) => {
   try {
+    if (!req.is('application/json')) {
+      return res.status(415).json({ success: false, code: 'unsupported_media_type', error: 'Content-Type must be application/json.' });
+    }
+    const body = req.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return res.status(400).json({ success: false, code: 'invalid_body', error: 'Invalid request body.' });
+    }
+    const unknownFields = Object.keys(body).filter((field) => !CONTACT_ALLOWED_FIELDS.has(field));
+    if (unknownFields.length > 0) {
+      return res.status(400).json({ success: false, code: 'unexpected_field', error: 'Unexpected field in request body.' });
+    }
+    for (const field of CONTACT_ALLOWED_FIELDS) {
+      if (body[field] !== undefined && typeof body[field] !== 'string' && typeof body[field] !== 'number') {
+        return res.status(400).json({ success: false, code: 'invalid_field_type', error: 'Invalid field type.' });
+      }
+    }
+    if (['name', 'email', 'subject', 'message', 'website', 'formToken', 'challengeToken'].some(
+      (field) => body[field] !== undefined && typeof body[field] !== 'string'
+    )) {
+      return res.status(400).json({ success: false, code: 'invalid_field_type', error: 'Invalid field type.' });
+    }
+
     // Honeypot: real visitors never fill this hidden field. Pretend success so bots learn nothing.
-    if (String(req.body?.website ?? '').trim()) {
+    if (String(body.website ?? '').trim()) {
       return res.json({ success: true, message: { id: 'ok', isRead: true } });
     }
 
-    const name = String(req.body?.name ?? '').trim().slice(0, 100);
-    const email = String(req.body?.email ?? '').trim().slice(0, 150);
-    const subject = (String(req.body?.subject ?? '').trim() || 'Direct Inquiry').slice(0, 150);
-    const message = String(req.body?.message ?? '').trim().slice(0, 4000);
+    const name = String(body.name ?? '').trim();
+    const email = String(body.email ?? '').trim();
+    const subject = String(body.subject ?? '').trim() || 'Direct Inquiry';
+    const message = String(body.message ?? '').trim();
 
-    if (!name || !message || !EMAIL_PATTERN.test(email)) {
-      return res.status(400).json({ error: 'Please provide a valid name, email and message.' });
+    if (
+      !name || name.length > 100 ||
+      !email || email.length > 150 || !EMAIL_PATTERN.test(email) ||
+      subject.length > 150 ||
+      !message || message.length > 4000
+    ) {
+      return res.status(400).json({
+        success: false,
+        code: 'invalid_message',
+        error: 'Please provide a valid name, email and message within the allowed lengths.'
+      });
+    }
+
+    const now = Date.now();
+    const state = readContactGuardState(now);
+    const formCheck = verifyContactFormToken(SESSION_SECRET, body.formToken, state, now);
+    if (formCheck.status === 'too_fast') {
+      res.setHeader('Retry-After', String(formCheck.retryAfterSec || 1));
+      return res.status(429).json({
+        success: false,
+        code: 'form_too_fast',
+        retryAfterSec: formCheck.retryAfterSec || 1,
+        error: 'Please wait a moment before sending.'
+      });
+    }
+    if (formCheck.status !== 'ok') {
+      return res.status(400).json({
+        success: false,
+        code: 'form_token_invalid',
+        error: 'The form has expired. Please try sending again.'
+      });
+    }
+
+    const fingerprints = contactFingerprints(SESSION_SECRET, email, subject, message);
+    const hashes = {
+      ipHash: hashGuardValue(SESSION_SECRET, 'ip', clientIp(req)),
+      ...fingerprints
+    };
+    const scored = scoreContactMessage({ name, email, subject, message });
+    const evaluation = evaluateContactGuard(state, hashes, scored.score, now);
+
+    const issueFreshFormToken = () => issueContactFormToken(SESSION_SECRET).token;
+    const challengePayload = (challenge: ReturnType<typeof issueContactChallenge>) => ({
+      challengeToken: challenge.token,
+      challenge: challenge.question,
+      challengeExpiresInMs: Math.max(0, challenge.expiresAt - Date.now())
+    });
+
+    // Exact/near-exact repeats get a success-shaped answer, but are neither
+    // stored again nor announced. The form token is consumed.
+    if (evaluation.duplicate) {
+      consumeContactFormToken(state, formCheck);
+      state.attempts.push({ ...hashes, at: now, outcome: 'duplicate' });
+      writeContactGuardState(state, now);
+      return res.json({
+        success: true,
+        message: publicContactMessage({
+          id: 'ok', name, email, subject, message,
+          date: new Date(now).toISOString().replace('T', ' ').substring(0, 16),
+          isRead: true
+        })
+      });
+    }
+
+    if (evaluation.hardLimit) {
+      // Do not consume the token for a hard limit; the client fetches a fresh
+      // one for a later attempt and the visitor keeps their typed message.
+      res.setHeader('Retry-After', String(evaluation.retryAfterSec || 60));
+      return res.status(429).json({
+        success: false,
+        code: 'contact_rate_limited',
+        retryAfterSec: evaluation.retryAfterSec || 60,
+        error: 'Too many messages. Please try again later or email me directly.'
+      });
+    }
+
+    const isSpam = scored.score >= CONTACT_SPAM_SCORE;
+
+    // Medium suspicion or a rapid repeat gets a small local arithmetic
+    // challenge. High-scoring content is quarantined directly below.
+    if (!isSpam && evaluation.challengeRequired) {
+      const hasChallenge = typeof body.challengeToken === 'string' && body.challengeToken.length > 0;
+      if (!hasChallenge) {
+        const challenge = issueContactChallenge(SESSION_SECRET, fingerprints.contentHash);
+        consumeContactFormToken(state, formCheck);
+        writeContactGuardState(state, now);
+        return res.status(409).json({
+          success: false,
+          code: 'challenge_required',
+          formToken: issueFreshFormToken(),
+          minAgeMs: CONTACT_FORM_MIN_AGE_MS,
+          ...challengePayload(challenge),
+          error: 'Please answer the short check and send again.'
+        });
+      }
+
+      const challengeCheck = verifyContactChallenge(
+        SESSION_SECRET,
+        body.challengeToken,
+        body.challengeAnswer,
+        fingerprints.contentHash,
+        state,
+        now
+      );
+      if (challengeCheck.status !== 'ok') {
+        const attempts = challengeCheck.status === 'wrong'
+          ? recordContactChallengeAttempt(state, challengeCheck, false, now)
+          : (challengeCheck.attempts || 0);
+        consumeContactFormToken(state, formCheck);
+        writeContactGuardState(state, now);
+        const exhausted = attempts >= CONTACT_CHALLENGE_MAX_ATTEMPTS ||
+          challengeCheck.status === 'expired' || challengeCheck.status === 'reused' ||
+          challengeCheck.status === 'content_mismatch' || challengeCheck.status === 'invalid';
+        const replacement = exhausted
+          ? issueContactChallenge(SESSION_SECRET, fingerprints.contentHash)
+          : null;
+        return res.status(400).json({
+          success: false,
+          code: 'challenge_invalid',
+          formToken: issueFreshFormToken(),
+          minAgeMs: CONTACT_FORM_MIN_AGE_MS,
+          ...(replacement
+            ? challengePayload(replacement)
+            : { challengeToken: body.challengeToken }),
+          error: 'That answer was not correct. Please try the check again.'
+        });
+      }
+      recordContactChallengeAttempt(state, challengeCheck, true, now);
     }
 
     const newMsg = {
-      id: `msg-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      id: `msg-${now}-${crypto.randomBytes(3).toString('hex')}`,
       name,
       email,
       subject,
       message,
-      date: new Date().toISOString().replace('T', ' ').substring(0, 16),
-      isRead: false
+      date: new Date(now).toISOString().replace('T', ' ').substring(0, 16),
+      isRead: isSpam,
+      status: isSpam ? 'spam' : 'inbox',
+      spamScore: scored.score,
+      spamReasons: scored.reasons
     };
 
-    let existing: any[] = [];
-    if (fs.existsSync(messagesStorePath)) {
-      try {
-        const parsed = JSON.parse(fs.readFileSync(messagesStorePath, 'utf-8'));
-        if (Array.isArray(parsed)) existing = parsed;
-      } catch { /* start from an empty inbox */ }
-    }
-    fs.writeFileSync(messagesStorePath, JSON.stringify([newMsg, ...existing].slice(0, 500), null, 2), 'utf-8');
+    const existing = readMessages();
+    writeJsonAtomic(messagesStorePath, retainContactMessages([newMsg, ...existing]));
+
+    consumeContactFormToken(state, formCheck);
+    state.attempts.push({ ...hashes, at: now, outcome: isSpam ? 'spam' : 'inbox' });
 
     const integ = readIntegrations();
-    await Promise.all([
-      integ.telegramEnabled
-        ? sendServerTelegram(
-            `✉️ <b>New Contact Form Submission</b>\n\n<b>From:</b> ${escapeHtml(name)}\n<b>Email:</b> ${escapeHtml(email)}\n<b>Subject:</b> ${escapeHtml(subject)}\n<b>Message:</b>\n<i>${escapeHtml(message)}</i>`
-          )
-        : Promise.resolve(),
-      integ.emailEnabled
-        ? sendServerEmail(
-            `Portfolio Contact: ${subject}`,
-            `New inquiry received:\n\nName: ${name}\nEmail: ${email}\nSubject: ${subject}\nMessage:\n${message}`,
-            integ.emailAlertAddress
-          )
-        : Promise.resolve()
-    ]);
+    const telegramConfigured = integ.telegramEnabled &&
+      !!sanitizeTelegramToken(process.env.TELEGRAM_BOT_TOKEN || '') &&
+      !!(process.env.TELEGRAM_CHAT_ID || '').trim();
+    const emailConfigured = integ.emailEnabled &&
+      !!(process.env.SMTP_USER || '').trim() &&
+      !!(process.env.SMTP_PASS || process.env.EMAIL_APP_PASSWORD || '').trim();
+    const shouldNotify = !isSpam && (telegramConfigured || emailConfigured) &&
+      canSendContactNotification(state, now);
+    if (shouldNotify) state.notifications.push(now);
+    writeContactGuardState(state, now);
 
-    return res.json({ success: true, message: newMsg });
+    if (shouldNotify) {
+      await Promise.all([
+        telegramConfigured
+          ? sendServerTelegram(
+              `✉️ <b>New Contact Form Submission</b>\n\n<b>From:</b> ${escapeHtml(name)}\n<b>Email:</b> ${escapeHtml(email)}\n<b>Subject:</b> ${escapeHtml(subject)}\n<b>Message:</b>\n<i>${escapeHtml(message)}</i>`
+            )
+          : Promise.resolve(),
+        emailConfigured
+          ? sendServerEmail(
+              `Portfolio Contact: ${subject}`,
+              `New inquiry received:\n\nName: ${name}\nEmail: ${email}\nSubject: ${subject}\nMessage:\n${message}`,
+              integ.emailAlertAddress
+            )
+          : Promise.resolve()
+      ]);
+    }
+
+    return res.json({ success: true, message: publicContactMessage(newMsg) });
   } catch (err) {
     console.error('Contact form error');
-    return res.status(500).json({ error: 'Failed to send message' });
+    return res.status(500).json({ success: false, code: 'contact_failed', error: 'Failed to send message' });
   }
 });
 

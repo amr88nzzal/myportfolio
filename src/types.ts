@@ -93,6 +93,9 @@ export interface ContactMessage {
   message: string;
   date: string;
   isRead: boolean;
+  status?: 'inbox' | 'spam';
+  spamScore?: number;
+  spamReasons?: string[];
 }
 
 export interface SocialLinks {
