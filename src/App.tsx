@@ -72,6 +72,11 @@ export default function App() {
   const [isSendingMessage, setIsSendingMessage] = useState<boolean>(false);
   const [lastSubmittedMessage, setLastSubmittedMessage] = useState<any | null>(null);
   const [showAutoReply, setShowAutoReply] = useState<boolean>(false);
+  const [contactChallenge, setContactChallenge] = useState<{ a: number; b: number; operator: '+' | '-' } | null>(null);
+  const [contactChallengeAnswer, setContactChallengeAnswer] = useState<string>('');
+  const [contactNotice, setContactNotice] = useState<string>('');
+  const contactFormTokenRef = useRef<{ token: string; fetchedAt: number; minAgeMs: number; expiresAt: number } | null>(null);
+  const contactChallengeTokenRef = useRef<string>('');
 
   // GitHub Repos and Events state
   const [githubRepos, setGithubRepos] = useState<any[]>([]);
@@ -279,6 +284,10 @@ export default function App() {
     const res = await adminFetch(`/api/messages/${encodeURIComponent(id)}`, { method: 'DELETE' });
     if (res.ok) loadMessages();
   };
+  const restoreMessage = async (id: string) => {
+    const res = await adminFetch(`/api/messages/${encodeURIComponent(id)}/not-spam`, { method: 'PATCH' });
+    if (res.ok) loadMessages();
+  };
 
   useEffect(() => {
     if (!adminToken || !showAdminPanel) return;
@@ -329,37 +338,135 @@ export default function App() {
     if (consent?.analytics) loadCloudflareAnalytics();
   }, [consent]);
 
+  // Self-hosted contact anti-spam: fetch/renew the signed form token in the
+  // background so a normal visitor never sees it. A fresh token is fetched
+  // after success, a challenge, or expiry; the typed message is preserved.
+  const fetchContactFormToken = async (force = false): Promise<boolean> => {
+    const current = contactFormTokenRef.current;
+    if (!force && current && current.expiresAt - Date.now() > 60_000) return true;
+    try {
+      const res = await fetch('/api/contact-token', { headers: { Accept: 'application/json' } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.formToken) return false;
+      const fetchedAt = Date.now();
+      contactFormTokenRef.current = {
+        token: data.formToken,
+        fetchedAt,
+        minAgeMs: Number(data.minAgeMs) || 4000,
+        expiresAt: fetchedAt + (Number(data.expiresInMs) || 2 * 60 * 60 * 1000)
+      };
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  useEffect(() => {
+    fetchContactFormToken();
+    const timer = window.setInterval(() => { fetchContactFormToken(); }, 30 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const waitForContactTokenAge = async () => {
+    const current = contactFormTokenRef.current;
+    if (!current) return;
+    const remaining = current.minAgeMs - (Date.now() - current.fetchedAt);
+    if (remaining > 0) {
+      setContactNotice(translations[lang].formPreparing);
+      await new Promise((resolve) => window.setTimeout(resolve, remaining + 50));
+    }
+  };
+
   // Submit Contact Form (the server stores the message and sends the alerts)
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!contactForm.name || !contactForm.email || !contactForm.message) return;
 
     setIsSendingMessage(true);
-    const errorText = {
-      en: 'Could not send your message. Please try again later or email me directly.',
-      ar: 'تعذر إرسال الرسالة. حاول لاحقاً أو راسلني مباشرة عبر البريد الإلكتروني.',
-      de: 'Die Nachricht konnte nicht gesendet werden. Bitte später erneut versuchen oder direkt per E-Mail schreiben.'
-    }[lang];
+    setContactNotice('');
 
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(contactForm)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) {
-        window.alert(errorText);
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        if (!(await fetchContactFormToken(attempt > 0 && !contactFormTokenRef.current))) {
+          window.alert(translations[lang].formSendError);
+          return;
+        }
+        await waitForContactTokenAge();
+        setContactNotice('');
+
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...contactForm,
+            formToken: contactFormTokenRef.current?.token || '',
+            ...(contactChallengeTokenRef.current
+              ? { challengeToken: contactChallengeTokenRef.current, challengeAnswer: contactChallengeAnswer }
+              : {})
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.success) {
+          contactFormTokenRef.current = null;
+          contactChallengeTokenRef.current = '';
+          setContactChallenge(null);
+          setContactChallengeAnswer('');
+          setContactNotice('');
+          setLastSubmittedMessage(data.message);
+          setShowAutoReply(true);
+          setContactForm({ name: '', email: '', subject: '', message: '', website: '' });
+          fetchContactFormToken(true);
+          setTimeout(() => {
+            setShowAutoReply(false);
+          }, 12000);
+          return;
+        }
+
+        if (data.code === 'form_too_fast' && attempt < 2) {
+          await new Promise((resolve) => window.setTimeout(resolve, Math.max(250, (Number(data.retryAfterSec) || 1) * 1000)));
+          continue;
+        }
+
+        if (data.code === 'form_token_invalid' && attempt < 2) {
+          contactFormTokenRef.current = null;
+          continue;
+        }
+
+        if (data.code === 'challenge_required' || data.code === 'challenge_invalid') {
+          if (data.formToken) {
+            const fetchedAt = Date.now();
+            contactFormTokenRef.current = {
+              token: data.formToken,
+              fetchedAt,
+              minAgeMs: Number(data.minAgeMs) || 4000,
+              expiresAt: fetchedAt + 2 * 60 * 60 * 1000
+            };
+          }
+          if (data.challengeToken) contactChallengeTokenRef.current = data.challengeToken;
+          if (data.challenge) setContactChallenge(data.challenge);
+          setContactChallengeAnswer('');
+          setContactNotice(
+            data.code === 'challenge_required'
+              ? translations[lang].formChallengeRequired
+              : translations[lang].formChallengeWrong
+          );
+          return;
+        }
+
+        if (data.code === 'contact_rate_limited') {
+          contactFormTokenRef.current = null;
+          fetchContactFormToken(true);
+          setContactNotice(translations[lang].formRateLimited);
+          return;
+        }
+
+        window.alert(translations[lang].formSendError);
         return;
       }
-      setLastSubmittedMessage(data.message);
-      setShowAutoReply(true);
-      setContactForm({ name: '', email: '', subject: '', message: '', website: '' });
-      setTimeout(() => {
-        setShowAutoReply(false);
-      }, 12000);
+      window.alert(translations[lang].formSendError);
     } catch (err) {
-      window.alert(errorText);
+      window.alert(translations[lang].formSendError);
     } finally {
       setIsSendingMessage(false);
     }
@@ -781,6 +888,7 @@ export default function App() {
         messages={messages}
         otpStatus={otpStatus}
         portfolio={portfolio}
+        restoreMessage={restoreMessage}
         setAdminCode={setAdminCode}
         setAdminTab={setAdminTab}
         setCustomPortrait={setCustomPortrait}
@@ -867,12 +975,16 @@ export default function App() {
 
         {/* CONTACT SECTION */}
         <ContactSection
+          contactChallenge={contactChallenge}
+          contactChallengeAnswer={contactChallengeAnswer}
           contactForm={contactForm}
+          contactNotice={contactNotice}
           handleContactSubmit={handleContactSubmit}
           isSendingMessage={isSendingMessage}
           lang={lang}
           lastSubmittedMessage={lastSubmittedMessage}
           portfolio={portfolio}
+          setContactChallengeAnswer={setContactChallengeAnswer}
           setContactForm={setContactForm}
           showAutoReply={showAutoReply}
         />

@@ -37,7 +37,7 @@ flowchart LR
 | الخادم | Express 4 + `tsx` | يُشغَّل TypeScript مباشرة بلا ترجمة مسبقة |
 | البريد | Nodemailer | SMTP (افتراضياً Gmail) |
 | الحاويات | Docker (Node 20 Alpine) متعدد المراحل | |
-| الاختبارات | `node:test` + `tsx` | 28 اختباراً (انظر `09-testing.md`) |
+| الاختبارات | `node:test` + `tsx` | 43 اختباراً (انظر `09-testing.md`) |
 
 ## 4. أوضاع التشغيل
 
@@ -67,7 +67,7 @@ myportfolio/
 ├── .env.example               نموذج المتغيرات (لا تضع أسراراً فيه)
 ├── DEPLOYMENT.md              دليل النشر على Oracle + Cloudflare
 ├── metadata.json              وصف المشروع لمنصة AI Studio (غير مستخدم بالتشغيل)
-├── package-lock.json          (غير موجود حالياً؛ ولّده بـ npm install وارفعه — انظر 06)
+├── package-lock.json          قفل إصدارات npm (يستخدمه CI وDocker عبر npm ci)
 ├── public/                    يُخدَّم من جذر الموقع مباشرة
 │   ├── Amro_Nazzal_CV_EN.pdf, Amro_Nazzal_Lebenslauf_DE.pdf
 │   ├── favicon.svg, og-image.png (صورة معاينة المشاركة 1200×630)
@@ -146,10 +146,16 @@ sequenceDiagram
     participant V as الزائر
     participant S as الخادم
     participant T as Telegram/SMTP
-    V->>S: POST /api/contact {name,email,subject,message}
-    S->>S: تحقق + حد معدل (5/ساعة لكل IP)
-    S->>S: حفظ في data/messages-store.json
-    S->>T: تنبيه (حسب مفاتيح لوحة الإدارة + .env)
+    V->>S: GET /api/contact-token (عند تحميل الصفحة)
+    S-->>V: توكن موقّع لمرة واحدة (حد أدنى للعمر 4 ثوانٍ)
+    V->>S: POST /api/contact {name,email,subject,message,formToken}
+    S->>S: تحقق صارم + honeypot + حدود مستمرة (3/ساعة IP، 2/يوم بريد) + منع تكرار 7 أيام + نقاط سبام
+    alt اشتباه متوسط أو تكرار سريع
+        S-->>V: 409 + تحدٍّ حسابي محلي + توكن جديد
+        V->>S: إعادة الإرسال مع إجابة التحدي
+    end
+    S->>S: حفظ في data/messages-store.json (وارد 500 / سبام محجور 200 منفصلين)
+    S->>T: تنبيه للرسائل العادية فقط (بحد أقصى 5/ساعة)
     S-->>V: {success:true, message}
     V->>V: نافذة تأكيد (12 ثانية)
 ```

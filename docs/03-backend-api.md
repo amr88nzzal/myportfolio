@@ -1,6 +1,6 @@
 # 3️⃣ الخادم والـ API (Backend)
 
-الخادم كله في ملف واحد: `server.ts` (≈ 770 سطر). يعمل بـ Express 4 ويُشغَّل بـ `tsx`.
+الخادم في `server.ts` مع منطق نقي قابل للاختبار في `backend/utils.ts` و`backend/contactGuard.ts`. يعمل بـ Express 4 ويُشغَّل بـ `tsx`.
 
 ---
 
@@ -12,9 +12,10 @@
 4. **قارئات JSON** بحدود مختلفة (تُسجَّل الأخص أولاً):
    | المسار | الحد |
    | :--- | :--- |
+   | `/api/contact` | 16 KB |
    | `/api/upload-image` | 8 MB |
    | أي مسار آخر | 1 MB |
-5. أدوات الأمان: `rateLimit` و`signAdminToken` و`isValidAdminToken` و`requireAdmin` و`safeEqual` و`escapeHtml`.
+5. أدوات الأمان: `rateLimit` و`signAdminToken` و`isValidAdminToken` و`requireAdmin` و`safeEqual` و`escapeHtml`، وحماية التواصل في `backend/contactGuard.ts`.
 6. مسارات الـ API، ثم الملفات الثابتة (مع ترويسات الكاش)، ثم Vite (تطوير) أو `dist/` (إنتاج).
 
 ---
@@ -63,13 +64,14 @@ flowchart TD
 
 ## 4. تحديد معدل الطلبات (Rate limiting)
 
-في الذاكرة، لكل `IP` ولكل مسار. عند التجاوز: `429` مع `Retry-After`.
+حدود المسارات العامة في الذاكرة لكل `IP` ولكل مسار، عند التجاوز: `429` مع `Retry-After`. حماية نموذج التواصل لها طبقة إضافية مستمرة في `data/contact-guard.json` (بصمات HMAC فقط، بلا IP أو بريد صريح) حتى لا تتصفر حدود الرسائل عند إعادة التشغيل.
 
 | المسار | الحد |
 | :--- | :--- |
 | `POST /api/verify-admin` | 10 طلبات / 15 دقيقة |
 | `POST /api/request-otp` | 3 طلبات / 15 دقيقة |
-| `POST /api/contact` | 5 طلبات / ساعة |
+| `GET /api/contact-token` | 30 طلباً / ساعة |
+| `POST /api/contact` | حد عام 10 طلبات / ساعة في الذاكرة، ثم حد مستمر: 3 رسائل مقبولة/محجورة / ساعة لكل IP و2 / يوم لكل بريد |
 | `POST /api/visit` | 1 طلب / ساعة |
 | `GET /api/github` | 60 طلباً / ساعة |
 
@@ -93,9 +95,11 @@ flowchart TD
 
 | الطريقة والمسار | الوصول | الوصف |
 | :--- | :-: | :--- |
-| `POST /api/contact` | 🌐 (محدود) | **جسم الطلب:** `name`, `email`, `subject?`, `message`. **الحدود:** الاسم 100، البريد 150، الموضوع 150 (الافتراضي «Direct Inquiry»)، الرسالة 4000 حرف. يتحقق من صيغة البريد وأن الاسم والرسالة غير فارغين وإلا `400`. يحفظ في `messages-store.json` (آخر 500 رسالة) ثم يرسل التنبيهات حسب إعدادات التكاملات. **الرد:** `{success:true, message:{id,name,email,subject,message,date,isRead:false}}`. **مصيدة بوتات:** الحقل `website` يجب أن يبقى فارغاً؛ إن امتلأ يرد الخادم نجاحاً شكلياً دون حفظ أو تنبيه |
+| `GET /api/contact-token` | 🌐 (محدود) | يصدر توكن نموذج موقّعاً بـ HMAC ولمرة واحدة، صالحاً ساعتين، ولا يُقبل قبل مرور **4 ثوانٍ** على إصداره. الرد: `{success, formToken, minAgeMs, expiresInMs}` مع `Cache-Control: no-store` |
+| `POST /api/contact` | 🌐 (محدود) | **جسم JSON فقط (16KB كحد أقصى):** `name`, `email`, `subject?`, `message`, `website` (honeypot), `formToken`, وعند التحدي `challengeToken` و`challengeAnswer`. أي حقل آخر أو نوع غير نصي يُرفض. **الحدود:** الاسم 100، البريد 150، الموضوع 150 (الافتراضي «Direct Inquiry»)، الرسالة 4000 حرف؛ التجاوز أو بريد غير صالح = `400`. التوكن المزوّر/المنتهي/المعاد استخدامه = `400 form_token_invalid`، والإرسال قبل 4 ثوانٍ = `429 form_too_fast` دون استهلاك التوكن. الحدود المستمرة 3/ساعة لكل IP و2/يوم لكل بريد = `429 contact_rate_limited`. التكرار خلال 7 أيام يرد نجاحاً شكلياً دون حفظ/تنبيه جديد. نقاط الاشتباه 35–69 أو التكرار السريع = `409 challenge_required` مع تحدٍّ حسابي محلي صالح 10 دقائق (3 محاولات، مرتبط ببصمة المحتوى) وتوكن نموذج جديد؛ الإجابة الخاطئة = `400 challenge_invalid` مع توكن جديد. النقاط ≥70 تُحفظ `status:"spam"` محجورة دون تنبيه. الرسائل العادية تُحفظ `status:"inbox"` ويُرسل التنبيه بحد أقصى 5/ساعة. الاحتفاظ منفصل: آخر 500 وارد وآخر 200 سبام. الرد الناجح لا يكشف حالة الحجر/التكرار. الحقل `website` يجب أن يبقى فارغاً؛ إن امتلأ يرد الخادم نجاحاً شكلياً دون حفظ أو تنبيه |
 | `GET /api/messages` | 🔐 | كل الرسائل |
 | `PATCH /api/messages/:id/read` | 🔐 | تعليم رسالة واحدة كمقروءة (`404` إن لم توجد) |
+| `PATCH /api/messages/:id/not-spam` | 🔐 | نقل رسالة محجورة إلى الوارد وتعليمها غير مقروءة (استعادة إيجابية كاذبة) |
 | `DELETE /api/messages/:id` | 🔐 | حذف رسالة واحدة (`404` إن لم توجد) |
 
 > لا يوجد `POST /api/messages` لاستبدال الصندوق كاملاً: هذا يمنع ضياع رسائل وصلت أثناء فتح لوحة الإدارة.
@@ -124,7 +128,7 @@ flowchart TD
 
 | الحدث | تيليغرام | بريد |
 | :--- | :--- | :--- |
-| رسالة من نموذج التواصل | إن كان `telegramEnabled` مفعلاً في لوحة الإدارة **و** `.env` مضبوط | إن كان `emailEnabled` مفعلاً (الافتراضي نعم) **و** SMTP مضبوط؛ الوجهة: بريد لوحة الإدارة ثم `EMAIL_ALERT_ADDRESS` ثم `SMTP_USER` |
+| رسالة عادية من نموذج التواصل | إن كان `telegramEnabled` مفعلاً في لوحة الإدارة **و** `.env` مضبوط، وبحد إجمالي 5 تنبيهات/ساعة | إن كان `emailEnabled` مفعلاً (الافتراضي نعم) **و** SMTP مضبوط، وبنفس حد 5/ساعة؛ الوجهة: بريد لوحة الإدارة ثم `EMAIL_ALERT_ADDRESS` ثم `SMTP_USER`. الرسائل المحجورة/المكررة لا تُطلق تنبيهاً أبداً |
 | زيارة جديدة | إن كان `visitAlertsEnabled` مفعلاً **و** `.env` مضبوط | — |
 | رمز دخول مؤقت (OTP) | دائماً إن كان `.env` مضبوطاً | دائماً إن كان SMTP مضبوطاً |
 
@@ -137,7 +141,8 @@ flowchart TD
 | المسار | الوصف |
 | :--- | :--- |
 | `data/portfolio-store.json` | المحتوى المعدَّل من لوحة الإدارة |
-| `data/messages-store.json` | الرسائل (مصفوفة، الأحدث أولاً، بحد أقصى 500) |
+| `data/messages-store.json` | الرسائل (مصفوفة، الأحدث أولاً؛ احتفاظ منفصل: 500 وارد + 200 سبام محجور) |
+| `data/contact-guard.json` | حالة حماية التواصل: بصمات HMAC للـ IP/البريد/المحتوى والتوكنات المستهلكة ومحاولات التحدي وأوقات التنبيهات، مع تقليم تلقائي وحدود حجم. لا IP أو بريد صريح |
 | `src/assets/images/` | الصور المرفوعة وصور المشاريع (تُخدَّم على `/src/assets/images`) |
 
 > مجلد `data/` يُنشأ تلقائياً عند الإقلاع، وهو **خارج Git** (`.gitignore`) وفي Docker على وحدة دائمة `portfolio_data`.
@@ -147,10 +152,12 @@ flowchart TD
 ## 8. أمثلة طلبات (curl)
 
 ```bash
-# إرسال رسالة تواصل
+# إرسال رسالة تواصل: اجلب توكن النموذج أولاً، انتظر 4 ثوانٍ على الأقل، ثم أرسل
+TOKEN=$(curl -s https://amrodev.com/api/contact-token | jq -r .formToken)
+sleep 5
 curl -X POST https://amrodev.com/api/contact \
   -H 'Content-Type: application/json' \
-  -d '{"name":"Test","email":"test@example.com","subject":"Hi","message":"Hello"}'
+  -d "{\"name\":\"Test\",\"email\":\"test@example.com\",\"subject\":\"Hi\",\"message\":\"Hello\",\"website\":\"\",\"formToken\":\"$TOKEN\"}"
 
 # الدخول ثم قراءة الرسائل
 TOKEN=$(curl -s -X POST https://amrodev.com/api/verify-admin \
@@ -158,7 +165,7 @@ TOKEN=$(curl -s -X POST https://amrodev.com/api/verify-admin \
 curl -H "Authorization: Bearer $TOKEN" https://amrodev.com/api/messages
 ```
 
-## 9. دوال الخادم القابلة للاختبار (`backend/utils.ts`)
+## 9. دوال الخادم القابلة للاختبار (`backend/utils.ts` و`backend/contactGuard.ts`)
 
 دوال نقية بلا Express، يستوردها `server.ts` وتغطيها الاختبارات:
 
@@ -170,6 +177,10 @@ curl -H "Authorization: Bearer $TOKEN" https://amrodev.com/api/messages
 | `detectImageType(buffer)` | نوع الصورة الحقيقي من أول البايتات |
 | `UPLOAD_NAME`, `referencedImageFiles`, `orphanedUploads` | منطق حذف الصور المرفوعة غير المستخدمة |
 | `sanitizeTelegramToken`, `isBotUserAgent` | تنظيف التوكن، وكشف الروبوتات |
+| `issue/verifyContactFormToken` | توكن نموذج موقّع، حد أدنى للعمر، انتهاء، منع إعادة الاستخدام |
+| `scoreContactMessage`, `evaluateContactGuard` | نقاط سبام المحتوى، الحدود المستمرة، التكرار، وطلب التحدي |
+| `issue/verifyContactChallenge` | تحدٍّ حسابي محلي موقّع مرتبط بالمحتوى، انتهاء ومحاولات محدودة |
+| `canSendContactNotification`, `retainContactMessages`, `pruneContactGuardState` | قاطع التنبيهات، احتفاظ منفصل للوارد/السبام، وتقليم حالة الحماية |
 
 > منطق جديد في الخادم؟ ضعه هنا كدالة نقية وأضف له اختباراً (`docs/09-testing.md`).
 
@@ -180,6 +191,8 @@ curl -H "Authorization: Bearer $TOKEN" https://amrodev.com/api/messages
 | `400` | بيانات ناقصة أو غير صالحة (بريد خاطئ، صورة ليست صورة، بنية محتوى ناقصة) |
 | `401` | لا توكن أو منتهٍ أو كلمة مرور خاطئة |
 | `404` | رسالة غير موجودة |
-| `413` | صورة أكبر من الحد |
+| `409` | يلزم حل تحدٍّ حسابي قصير قبل قبول رسالة التواصل |
+| `413` | جسم الطلب أو صورة أكبر من الحد |
+| `415` | نوع محتوى غير JSON في نموذج التواصل |
 | `429` | تجاوز حد الطلبات |
 | `500` | خطأ داخلي (راجع `docker compose logs`) |

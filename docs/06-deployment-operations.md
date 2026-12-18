@@ -35,13 +35,13 @@ flowchart LR
 متغيرات الصورة: `NODE_ENV=production` و`PORT=3300`.
 
 ### ملف القفل (`package-lock.json`)
-غيابه يعني أن كل بناء قد يثبّت إصدارات أحدث من الحزم. لتثبيت الإصدارات (مرة واحدة على جهازك):
+الملف موجود ومرفوع إلى المستودع، ويستخدم الـ Dockerfile وCI أمر `npm ci --legacy-peer-deps` لتثبيت الإصدارات نفسها في كل بناء. عند تغيير الاعتماديات، حدّثه وارفعه مع `package.json`:
 
 ```bash
-npm install --legacy-peer-deps      # يولّد package-lock.json
-git add package-lock.json && git commit -m "Add lock file"
+npm install --legacy-peer-deps      # يحدّث package-lock.json
+git add package.json package-lock.json
 ```
-بعدها يستخدم الـ Dockerfile `npm ci` تلقائياً. (كان `bun.lock` موجوداً لكن غير مستخدم فحُذف.)
+لا تستخدم قفل حزم ثانياً بالتوازي (مثل `bun.lock`) حتى لا تنحرف الإصدارات بين الأدوات؛ npm هو الأداة المعتمدة هنا.
 
 ---
 
