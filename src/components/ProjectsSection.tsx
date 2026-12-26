@@ -1,6 +1,7 @@
 import React from 'react';
 import { ExternalLink, KeyRound } from 'lucide-react';
 import { translations } from '../i18n';
+import ProjectFrame from './ProjectFrame';
 import type { PortfolioData } from '../types';
 import { type Lang } from '../lib/helpers';
 
@@ -20,25 +21,27 @@ export default function ProjectsSection({ lang, portfolio }: ProjectsSectionProp
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {portfolio.projects.map((project) => (
-            <div key={project.id} className="bg-white dark:bg-[#111A2E] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/80 flex flex-col justify-between hover:shadow-md transition-shadow">
-              <div className="relative aspect-[4/3] bg-slate-50 dark:bg-slate-950 overflow-hidden border-b border-slate-200/60 dark:border-slate-800/60">
-                <img src={project.image} alt={project.title[lang]} loading="lazy" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" referrerPolicy="no-referrer" />
-                <span className="absolute top-3 end-3 bg-white/95 dark:bg-[#16213A]/95 border border-slate-200 dark:border-slate-800 text-[11px] font-bold px-2 py-0.5 rounded tracking-wide uppercase">
-                  {project.category[lang]}
-                </span>
-                <span className="absolute top-3 start-3 bg-amber-600 text-white text-[11px] font-bold px-2 py-0.5 rounded tracking-wide uppercase">{{ en: 'Demo', ar: 'تجريبي', de: 'Demo' }[lang]}</span>
-              </div>
+          {portfolio.projects.map((project, index) => {
+            // The first project leads the section as a full-width card
+            const featured = index === 0;
+            return (
+            <article key={project.id} className={`group bg-white dark:bg-[#111A2E] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/80 flex flex-col hover:shadow-lg hover:border-gold-deep/50 dark:hover:border-gold/40 transition-[box-shadow,border-color] duration-300 ${featured ? 'md:col-span-2 lg:col-span-3 lg:flex-row' : ''}`}>
+              <ProjectFrame image={project.image} mobileImage={project.mobileImage} alt={project.title[lang]} link={project.link} className={featured ? 'lg:w-[62%] lg:shrink-0' : ''} />
 
-              <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
+              <div className={`p-5 space-y-3 flex-1 min-w-0 flex flex-col justify-between ${featured ? 'lg:p-7' : ''}`}>
                 <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold">
+                    <span className="bg-amber-600 text-white px-2 py-0.5 rounded">{{ en: 'Demo', ar: 'تجريبي', de: 'Demo' }[lang]}</span>
+                    <span className="text-amber-700 dark:text-gold">{project.category[lang]}</span>
+                  </div>
                   <div className="space-y-1">
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">{project.title[lang]}</h3>
+                    <h3 className={`${featured ? 'text-base sm:text-lg' : 'text-sm'} font-bold text-slate-900 dark:text-white leading-snug`}>{project.title[lang]}</h3>
                     <p className="text-xs text-slate-600 dark:text-zinc-300 text-start leading-relaxed">{project.description[lang]}</p>
                   </div>
 
                   {Boolean(
                     project.demoCredentials && (
+                      (project.demoCredentials.organization && project.demoCredentials.organization.trim()) ||
                       (project.demoCredentials.username && project.demoCredentials.username.trim()) ||
                       (project.demoCredentials.password && project.demoCredentials.password.trim()) ||
                       (project.demoCredentials.method && project.demoCredentials.method.trim())
@@ -58,12 +61,22 @@ export default function ProjectsSection({ lang, portfolio }: ProjectsSectionProp
                             <span>{project.demoCredentials.method}</span>
                           </div>
                         )}
+                        {project.demoCredentials?.organization?.trim() && (
+                          <span className="truncate">
+                            <b className="font-semibold text-slate-500 dark:text-slate-400">
+                              {{ en: 'Store ID:', ar: 'معرّف المتجر:', de: 'Shop-ID:' }[lang]}{' '}
+                            </b>
+                            <code dir="ltr" className="inline-block bg-slate-200/50 dark:bg-slate-800 px-1 py-0.5 rounded select-all text-slate-900 dark:text-zinc-100">
+                              {project.demoCredentials.organization}
+                            </code>
+                          </span>
+                        )}
                         {project.demoCredentials?.username?.trim() && (
                           <span className="truncate">
                             <b className="font-semibold text-slate-500 dark:text-slate-400">
                               {{ en: 'User:', ar: 'المستخدم:', de: 'Benutzer:' }[lang]}{' '}
                             </b>
-                            <code className="bg-slate-200/50 dark:bg-slate-800 px-1 py-0.5 rounded select-all text-slate-900 dark:text-zinc-100">
+                            <code dir="ltr" className="inline-block bg-slate-200/50 dark:bg-slate-800 px-1 py-0.5 rounded select-all text-slate-900 dark:text-zinc-100">
                               {project.demoCredentials.username}
                             </code>
                           </span>
@@ -73,7 +86,7 @@ export default function ProjectsSection({ lang, portfolio }: ProjectsSectionProp
                             <b className="font-semibold text-slate-500 dark:text-slate-400">
                               {{ en: 'Pass:', ar: 'كلمة المرور:', de: 'Passwort:' }[lang]}{' '}
                             </b>
-                            <code className="bg-slate-200/50 dark:bg-slate-800 px-1 py-0.5 rounded select-all text-slate-900 dark:text-zinc-100">
+                            <code dir="ltr" className="inline-block bg-slate-200/50 dark:bg-slate-800 px-1 py-0.5 rounded select-all text-slate-900 dark:text-zinc-100">
                               {project.demoCredentials.password}
                             </code>
                           </span>
@@ -98,8 +111,9 @@ export default function ProjectsSection({ lang, portfolio }: ProjectsSectionProp
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            </article>
+            );
+          })}
         </div>
       </section>
     </>

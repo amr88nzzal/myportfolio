@@ -81,7 +81,7 @@
 | الخبرات | `exp-bmw`, `exp-sahli`, `exp-aljawaden`, `exp-solider`, `exp-reback`, `exp-rotana`, `exp-julia` |
 | المؤهلات | `edu-dev` (شهادة التطوير)، `edu-accounting` (بكالوريوس المحاسبة) |
 | فئات المهارات | `cat-fintech`, `cat-dev`, `cat-languages` |
-| المشاريع | `proj-pos-system`, `proj-pos-api`, `proj-invscan`, `proj-afaq-erp`, `proj-afaq-lite` |
+| المشاريع | `proj-orcastra`, `proj-hrms`, `proj-pos-system`, `proj-pos-api`, `proj-invscan`, `proj-afaq-erp`, `proj-afaq-lite` |
 
 ---
 
@@ -89,7 +89,7 @@
 
 **المشكلة:** المحتوى المحفوظ على الخادم (`data/portfolio-store.json`) يتغلب على `data.ts`. فإن عدّلت `data.ts` وأعدت النشر لن ترى التعديل لأن الموقع يعرض المخزّن.
 
-**الحل:** `data.ts` يحمل `dataVersion` (حالياً **6**).
+**الحل:** `data.ts` يحمل `dataVersion` (حالياً **11**).
 
 | الحالة | السلوك |
 | :--- | :--- |

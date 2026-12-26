@@ -1,7 +1,7 @@
 import { PortfolioData } from './types';
 
 export const initialPortfolioData: PortfolioData = {
-  dataVersion: 10,
+  dataVersion: 11,
   name: "Amro Nazzal",
   portraitImage: "/images/amro-portrait.jpg",
   title: {
@@ -351,6 +351,38 @@ export const initialPortfolioData: PortfolioData = {
   ],
   projects: [
     {
+      id: "proj-orcastra",
+      title: {
+        en: "Orcastra Cloud POS & Store Management",
+        ar: "أوركاسترا: كاشير وإدارة متاجر سحابي",
+        de: "Orcastra Cloud-Kasse & Filialverwaltung"
+      },
+      category: {
+        en: "Cloud POS & Retail SaaS",
+        ar: "نقاط البيع السحابية وإدارة المتاجر",
+        de: "Cloud-Kassensystem & Retail-SaaS"
+      },
+      description: {
+        en: "A multi-tenant cloud POS for supermarkets, cafés, restaurants and shops, hosted at orcastra.amrodev.com. The cashier keeps selling and printing when the internet drops, and invoices sync once it returns. The web dashboard covers branches, stock and expiry dates, purchasing, staff permissions, reports and accounting entries, with Jordanian e-invoicing (JoFotara). Runs on Windows, Android tablets and in the browser.",
+        ar: "نظام كاشير سحابي متعدد المتاجر للسوبرماركت والكافيه والمطعم والمحلات، مستضاف على الرابط orcastra.amrodev.com. يستمر الكاشير في البيع والطباعة عند انقطاع الإنترنت، وتتزامن الفواتير حين يعود. وتدير لوحة التحكم الفروع والمخزون وتواريخ الصلاحية والمشتريات وصلاحيات الموظفين والتقارير والقيود المحاسبية، مع الفوترة الأردنية (JoFotara). يعمل على Windows وتابلت Android والمتصفح.",
+        de: "Mandantenfähiges Cloud-Kassensystem für Supermärkte, Cafés, Restaurants und Geschäfte unter orcastra.amrodev.com. Die Kasse verkauft und druckt auch ohne Internet weiter und synchronisiert die Belege, sobald die Verbindung zurück ist. Das Web-Dashboard umfasst Filialen, Bestand und Haltbarkeit, Einkauf, Benutzerrechte, Berichte und Buchungssätze sowie die jordanische E-Rechnung (JoFotara). Läuft unter Windows, auf Android-Tablets und im Browser."
+      },
+      tech: ["ReactJS", "TypeScript", "Mantine", "NodeJS", "ExpressJS", "PostgreSQL", "SQLite", "Electron", "Capacitor", "Docker"],
+      image: "/images/projects/orcastra-desktop.webp",
+      mobileImage: "/images/projects/orcastra-mobile.webp",
+      link: "https://orcastra.amrodev.com/",
+      demoCredentials: {
+        organization: "Demo",
+        username: "Admin",
+        password: "@dmin123456"
+      },
+      metrics: {
+        en: "Demo project: offline-first selling, multi-branch management and e-invoicing",
+        ar: "مشروع تجريبي: بيع بلا إنترنت وإدارة فروع وفوترة إلكترونية",
+        de: "Demo-Projekt: Offline-Verkauf, Filialverwaltung und E-Rechnung"
+      }
+    },
+    {
       id: "proj-hrms",
       title: {
         en: "HRMS Enterprise HR & Payroll Management System",
@@ -368,7 +400,8 @@ export const initialPortfolioData: PortfolioData = {
         de: "Umfassendes Enterprise-Personal- und Abrechnungssystem unter hr.amrodev.com. Beinhaltet vollständige Mitarbeiterverwaltung, Zeiterfassung über mehrere Standorte, Urlaubsanträge, automatische Gehaltsabrechnung, Darlehensverwaltung, Organigramme und Buchhaltungsanbindung."
       },
       tech: ["ReactJS", "NodeJS", "TypeScript", "PostgreSQL", "Tailwind CSS", "Docker", "REST APIs"],
-      image: "/images/projects/hr.webp",
+      image: "/images/projects/hr-desktop.webp",
+      mobileImage: "/images/projects/hr-mobile.webp",
       link: "https://hr.amrodev.com/",
       demoCredentials: {
         username: "admin@amrodev.com",
@@ -398,7 +431,8 @@ export const initialPortfolioData: PortfolioData = {
         de: "Demo eines POS-Kassensystems unter pos.amrodev.com. Zeigt schnelles Produktscanning, Belegerstellung, Kassenabstimmung und Echtzeit-Umsatzanalysen."
       },
       tech: ["ReactJS", "NodeJS", "ExpressJS", "Tailwind CSS", "REST APIs"],
-      image: "/images/projects/pos.webp",
+      image: "/images/projects/pos-desktop.webp",
+      mobileImage: "/images/projects/pos-mobile.webp",
       link: "https://pos.amrodev.com/",
       metrics: {
         en: "Demo project: fast scanning, multi-payment checkout and drawer reconciliation",
@@ -424,7 +458,7 @@ export const initialPortfolioData: PortfolioData = {
         de: "Demo eines RESTful-API-Gateways unter pos-api.amrodev.com zur Verbindung von POS-Terminalen mit dem Sahlisoft ERP-Buchhaltungssystem in Echtzeit."
       },
       tech: ["NodeJS", "ExpressJS", "RESTful API", "Sahlisoft ERP Sync", "PostgreSQL"],
-      image: "/images/projects/pos-api.webp",
+      image: "/images/projects/pos-api-desktop.webp",
       link: "https://pos-api.amrodev.com/",
       metrics: {
         en: "Demo project: syncs inventory and ledger journals between POS and ERP",
@@ -450,7 +484,8 @@ export const initialPortfolioData: PortfolioData = {
         de: "Demo eines Lagerinventursystems unter invscan.amrodev.com. Ermöglicht mobiles Barcode-Scanning, automatischen Soll-Ist-Vergleich und Differenzberichte."
       },
       tech: ["ReactJS", "Barcode Scanner", "NodeJS", "ExpressJS", "PostgreSQL"],
-      image: "/images/projects/invscan.webp",
+      image: "/images/projects/invscan-desktop.webp",
+      mobileImage: "/images/projects/invscan-mobile.webp",
       link: "https://invscan.amrodev.com/",
       demoCredentials: {
         username: "admin",
@@ -480,7 +515,8 @@ export const initialPortfolioData: PortfolioData = {
         de: "Demo eines Bildungsportals unter afaq.amrodev.com zur Betreuung internationaler Studenten bei Studienplatzbewerbungen, Visadokumenten und Universitätszulassungen."
       },
       tech: ["ReactJS", "NodeJS", "ExpressJS", "Tailwind CSS", "Document Management"],
-      image: "/images/projects/afaq.webp",
+      image: "/images/projects/afaq-desktop.webp",
+      mobileImage: "/images/projects/afaq-mobile.webp",
       link: "https://afaq.amrodev.com/",
       metrics: {
         en: "Demo project: application tracking and document workflow",
@@ -506,7 +542,8 @@ export const initialPortfolioData: PortfolioData = {
         de: "Demo der ersten schlanken MVP-Version des Zulassungsportals unter afaq-0.amrodev.com, entstanden vor der umfangreicheren Version afaq.amrodev.com."
       },
       tech: ["ReactJS", "Vite", "Tailwind CSS", "NodeJS", "JSON API"],
-      image: "/images/projects/afaq-lite.webp",
+      image: "/images/projects/afaq-lite-desktop.webp",
+      mobileImage: "/images/projects/afaq-lite-mobile.webp",
       link: "https://afaq-0.amrodev.com/",
       metrics: {
         en: "Demo project: lightweight MVP of the admissions workflow",

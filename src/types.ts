@@ -71,9 +71,11 @@ export interface Project {
   };
   tech: string[];
   image: string;
+  mobileImage?: string; // optional phone screenshot shown in front of the browser frame
   link: string;
   repoUrl?: string;
   demoCredentials?: {
+    organization?: string; // store / company id, for multi-tenant demos
     username?: string;
     password?: string;
     method?: string;

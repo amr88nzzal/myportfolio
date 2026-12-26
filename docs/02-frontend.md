@@ -54,6 +54,7 @@
 | `AutoReplyPopup` | نافذة تأكيد استلام الرسالة |
 | `HeroSection` · `MarqueeRibbon` | البطل والشريط المتحرك |
 | `ProjectsSection` · `ExperienceSection` · `SkillsSection` | المشاريع والخبرات والمهارات |
+| `ProjectFrame` | إطار صورة المشروع: نافذة متصفح وهاتف اختياري (`mobileImage`) على خلفية كحلية، مرسوم بـ CSS |
 | `GithubSection` · `ContactSection` · `SiteFooter` | GitHub والتواصل والتذييل |
 | `AdminPanel` | غلاف اللوحة: الدخول والتبويبات والأزرار العامة |
 | `admin/Admin*Tab` | سبعة تبويبات: الملف، الخبرات، المشاريع، المؤهلات، المهارات، التكاملات، الرسائل |
