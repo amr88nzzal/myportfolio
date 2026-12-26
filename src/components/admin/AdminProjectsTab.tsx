@@ -57,6 +57,24 @@ export default function AdminProjectsTab({ editingProj, handleDeleteProject, han
                     }} />
                   </label>
                 </div>
+                <div className="flex items-center gap-2">
+                  {editingProj.mobileImage && <img src={editingProj.mobileImage} alt="" className="h-10 w-5 rounded object-cover object-top border shrink-0 bg-slate-100" />}
+                  <label className={`inline-flex items-center gap-1 px-3 min-h-[40px] border border-amber-600/40 text-amber-700 rounded text-xs font-bold cursor-pointer ${isUploadingImage ? 'opacity-60 pointer-events-none' : ''}`}>
+                    <Upload size={13} /> {tr3('Phone screenshot (optional)', 'صورة الجوال (اختياري)', 'Handy-Screenshot (optional)')}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" disabled={isUploadingImage} onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      const url = await uploadImageFile(file);
+                      if (url) setEditingProj((prev: any) => (prev ? { ...prev, mobileImage: url } : prev));
+                    }} />
+                  </label>
+                  {editingProj.mobileImage && (
+                    <button type="button" onClick={() => setEditingProj({ ...editingProj, mobileImage: undefined })} className="text-[11px] text-red-500 hover:text-red-700 underline font-medium">
+                      {tr3('Remove', 'إزالة', 'Entfernen')}
+                    </button>
+                  )}
+                </div>
                 <input type="text" placeholder="Image URL" value={editingProj.image} onChange={(e) => setEditingProj({...editingProj, image: e.target.value})} className="text-xs p-2 border rounded dark:bg-slate-900 dark:border-slate-700 text-[10px] font-mono" />
               </div>
               <input type="text" placeholder="System/Website Link (e.g., https://afaq.amrodev.com)" value={editingProj.link} onChange={(e) => setEditingProj({...editingProj, link: e.target.value})} className="text-xs p-2 border rounded dark:bg-slate-900 dark:border-slate-700 text-[10px] font-mono" />
@@ -94,10 +112,10 @@ export default function AdminProjectsTab({ editingProj, handleDeleteProject, han
                     'Demo-Zugangsdaten & Zugriffsmethode (optional)'
                   )}
                 </span>
-                {(editingProj.demoCredentials?.username || editingProj.demoCredentials?.password || editingProj.demoCredentials?.method) && (
+                {(editingProj.demoCredentials?.organization || editingProj.demoCredentials?.username || editingProj.demoCredentials?.password || editingProj.demoCredentials?.method) && (
                   <button
                     type="button"
-                    onClick={() => setEditingProj({ ...editingProj, demoCredentials: { username: '', password: '', method: '' } })}
+                    onClick={() => setEditingProj({ ...editingProj, demoCredentials: { organization: '', username: '', password: '', method: '' } })}
                     className="text-[11px] text-red-500 hover:text-red-700 underline font-medium"
                   >
                     {tr3('Clear credentials', 'مسح البيانات', 'Zugangsdaten löschen')}
@@ -111,7 +129,25 @@ export default function AdminProjectsTab({ editingProj, handleDeleteProject, han
                   'Zeigt eine Zugangsdaten-Box unter der Beschreibung an. Leer lassen, um sie auszublenden.'
                 )}
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    {tr3('Store / Company ID (optional)', 'معرّف المتجر أو الشركة (اختياري)', 'Shop-/Firmen-ID (optional)')}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Demo"
+                    value={editingProj.demoCredentials?.organization || ''}
+                    onChange={(e) => setEditingProj({
+                      ...editingProj,
+                      demoCredentials: {
+                        ...(editingProj.demoCredentials || {}),
+                        organization: e.target.value
+                      }
+                    })}
+                    className="w-full text-xs p-2 border rounded dark:bg-slate-900 dark:border-slate-700 font-mono"
+                  />
+                </div>
                 <div>
                   <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
                     {tr3('Username / Email', 'اسم المستخدم / البريد', 'Benutzername / E-Mail')}

@@ -111,6 +111,7 @@ test('projects: complete, demo-labelled and their links and images are valid', (
     for (const lang of LANGS) assert.doesNotMatch(p.metrics[lang], /\d[\d,.]{2,}\s*(\+|users|clients|transactions)/i, `${p.id}.metrics.${lang} reads like a production claim`);
     const file = p.image.startsWith('/src/assets/images/') ? path.join(root, p.image) : path.join(root, 'public', p.image);
     assert.ok(exists(file), `${p.id}: image file is missing (${p.image})`);
+    if (p.mobileImage) assert.ok(exists(path.join(root, 'public', p.mobileImage)), `${p.id}: phone image is missing (${p.mobileImage})`);
   }
 });
 

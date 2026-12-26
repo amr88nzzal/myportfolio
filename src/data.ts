@@ -1,7 +1,7 @@
 import { PortfolioData } from './types';
 
 export const initialPortfolioData: PortfolioData = {
-  dataVersion: 10,
+  dataVersion: 11,
   name: "Amro Nazzal",
   portraitImage: "/images/amro-portrait.jpg",
   title: {
@@ -351,6 +351,38 @@ export const initialPortfolioData: PortfolioData = {
   ],
   projects: [
     {
+      id: "proj-orcastra",
+      title: {
+        en: "Orcastra Cloud POS & Store Management",
+        ar: "أوركاسترا: كاشير وإدارة متاجر سحابي",
+        de: "Orcastra Cloud-Kasse & Filialverwaltung"
+      },
+      category: {
+        en: "Cloud POS & Retail SaaS",
+        ar: "نقاط البيع السحابية وإدارة المتاجر",
+        de: "Cloud-Kassensystem & Retail-SaaS"
+      },
+      description: {
+        en: "A multi-tenant cloud POS for supermarkets, cafés, restaurants and shops, hosted at orcastra.amrodev.com. The cashier keeps selling and printing when the internet drops, and invoices sync once it returns. The web dashboard covers branches, stock and expiry dates, purchasing, staff permissions, reports and accounting entries, with Jordanian e-invoicing (JoFotara). Runs on Windows, Android tablets and in the browser.",
+        ar: "نظام كاشير سحابي متعدد المتاجر للسوبرماركت والكافيه والمطعم والمحلات، مستضاف على الرابط orcastra.amrodev.com. يستمر الكاشير في البيع والطباعة عند انقطاع الإنترنت، وتتزامن الفواتير حين يعود. وتدير لوحة التحكم الفروع والمخزون وتواريخ الصلاحية والمشتريات وصلاحيات الموظفين والتقارير والقيود المحاسبية، مع الفوترة الأردنية (JoFotara). يعمل على Windows وتابلت Android والمتصفح.",
+        de: "Mandantenfähiges Cloud-Kassensystem für Supermärkte, Cafés, Restaurants und Geschäfte unter orcastra.amrodev.com. Die Kasse verkauft und druckt auch ohne Internet weiter und synchronisiert die Belege, sobald die Verbindung zurück ist. Das Web-Dashboard umfasst Filialen, Bestand und Haltbarkeit, Einkauf, Benutzerrechte, Berichte und Buchungssätze sowie die jordanische E-Rechnung (JoFotara). Läuft unter Windows, auf Android-Tablets und im Browser."
+      },
+      tech: ["ReactJS", "TypeScript", "Mantine", "NodeJS", "ExpressJS", "PostgreSQL", "SQLite", "Electron", "Capacitor", "Docker"],
+      image: "/images/projects/orcastra-desktop.webp",
+      mobileImage: "/images/projects/orcastra-mobile.webp",
+      link: "https://orcastra.amrodev.com/",
+      demoCredentials: {
+        organization: "Demo",
+        username: "Admin",
+        password: "@dmin123456"
+      },
+      metrics: {
+        en: "Demo project: offline-first selling, multi-branch management and e-invoicing",
+        ar: "مشروع تجريبي: بيع بلا إنترنت وإدارة فروع وفوترة إلكترونية",
+        de: "Demo-Projekt: Offline-Verkauf, Filialverwaltung und E-Rechnung"
+      }
+    },
+    {
       id: "proj-hrms",
       title: {
         en: "HRMS Enterprise HR & Payroll Management System",
@@ -363,12 +395,13 @@ export const initialPortfolioData: PortfolioData = {
         de: "Personalwesen & Payroll"
       },
       description: {
-        en: "A comprehensive enterprise Human Resources and Payroll Management System hosted at hr.amrodev.com. Features complete employee lifecycle management, multi-branch attendance tracking, leave requests with attachments, automated payroll calculation, loan and deduction tracking, organizational charts, and financial ledger journal integration.",
-        ar: "نظام متكامل لإدارة الموارد البشرية والرواتب المؤسسي مستضاف على الرابط hr.amrodev.com. يغطي دورة حياة الموظف كاملة، تتبع الحضور والانصراف متعدد الفروع، إدارة الإجازات والعهد والسلف، احتساب مسير الرواتب الآلي وإصدار القسائم، الهيكل التنظيمي، والربط المحاسبي مع قيود اليومية.",
-        de: "Umfassendes Enterprise-Personal- und Abrechnungssystem unter hr.amrodev.com. Beinhaltet vollständige Mitarbeiterverwaltung, Zeiterfassung über mehrere Standorte, Urlaubsanträge, automatische Gehaltsabrechnung, Darlehensverwaltung, Organigramme und Buchhaltungsanbindung."
+        en: "An HR and payroll system hosted at hr.amrodev.com. Covers the full employee lifecycle: files and documents, attendance and shifts across branches, leave, loans, company assets, and an approvals inbox. Payroll is calculated automatically, and every payslip line explains how it was worked out. Includes an organization chart, ledger journal integration, and reports that export to Excel and PDF.",
+        ar: "نظام متكامل لإدارة الموارد البشرية والرواتب مستضاف على الرابط hr.amrodev.com. يغطي دورة حياة الموظف كاملة: الملفات والوثائق، والحضور والورديات متعددة الفروع، والإجازات والسلف والعهد، وصندوق موحّد للموافقات. تُحتسب الرواتب آلياً، وكل بند في القسيمة يشرح كيف حُسب. ويشمل الهيكل التنظيمي والربط المحاسبي مع قيود اليومية وتقارير تُصدَّر إلى Excel وPDF.",
+        de: "Personal- und Abrechnungssystem unter hr.amrodev.com. Deckt den gesamten Mitarbeiterzyklus ab: Akten und Dokumente, Zeiterfassung und Schichten über mehrere Standorte, Urlaub, Darlehen, Firmeneigentum und ein zentraler Genehmigungseingang. Gehälter werden automatisch berechnet, und jede Zeile der Abrechnung erklärt ihre Berechnung. Mit Organigramm, Buchhaltungsanbindung und Berichten als Excel und PDF."
       },
       tech: ["ReactJS", "NodeJS", "TypeScript", "PostgreSQL", "Tailwind CSS", "Docker", "REST APIs"],
-      image: "/images/projects/hr.webp",
+      image: "/images/projects/hr-desktop.webp",
+      mobileImage: "/images/projects/hr-mobile.webp",
       link: "https://hr.amrodev.com/",
       demoCredentials: {
         username: "admin@amrodev.com",
@@ -378,32 +411,6 @@ export const initialPortfolioData: PortfolioData = {
         en: "Demo project: full employee lifecycle, attendance, automated payroll & ledger integration",
         ar: "مشروع تجريبي: دورة كاملة للموظف، حضور وانصراف، رواتب مؤتمتة وربط محاسبي",
         de: "Demo-Projekt: Vollständige Personalverwaltung, Zeiterfassung, Payroll & Buchhaltungsanbindung"
-      }
-    },
-    {
-      id: "proj-pos-system",
-      title: {
-        en: "POS Point of Sale & Cash Terminal System",
-        ar: "نظام نقطة البيع الصندوقي والمحاسبي (POS)",
-        de: "POS Kassensystem & Abrechnung"
-      },
-      category: {
-        en: "Fintech & POS",
-        ar: "أنظمة التكنولوجيا المالية ونقاط البيع",
-        de: "Finanztechnologie & Kassensystem"
-      },
-      description: {
-        en: "A demo POS cash terminal (web & offline) hosted at pos.amrodev.com. Showcases fast item scanning, multi-pay tender, real-time drawer reconciliation, invoice printing, and instant daily sales analytics.",
-        ar: "نظام نقطة بيع تجريبي (Demo) مستضاف على الرابط pos.amrodev.com. يعرض الجرد السريع للمنتجات، المبيعات الفورية، طباعة الفواتير، التسويات اليومية الصندوقية، ومتابعة الأرباح وحركات المبيعات لحظة بلحظة.",
-        de: "Demo eines POS-Kassensystems unter pos.amrodev.com. Zeigt schnelles Produktscanning, Belegerstellung, Kassenabstimmung und Echtzeit-Umsatzanalysen."
-      },
-      tech: ["ReactJS", "NodeJS", "ExpressJS", "Tailwind CSS", "REST APIs"],
-      image: "/images/projects/pos.webp",
-      link: "https://pos.amrodev.com/",
-      metrics: {
-        en: "Demo project: fast scanning, multi-payment checkout and drawer reconciliation",
-        ar: "مشروع تجريبي: مسح سريع ودفع متعدد الطرق وتسوية الصندوق",
-        de: "Demo-Projekt: schnelles Scannen, Mehrfachzahlung und Kassenabstimmung"
       }
     },
     {
@@ -424,7 +431,7 @@ export const initialPortfolioData: PortfolioData = {
         de: "Demo eines RESTful-API-Gateways unter pos-api.amrodev.com zur Verbindung von POS-Terminalen mit dem Sahlisoft ERP-Buchhaltungssystem in Echtzeit."
       },
       tech: ["NodeJS", "ExpressJS", "RESTful API", "Sahlisoft ERP Sync", "PostgreSQL"],
-      image: "/images/projects/pos-api.webp",
+      image: "/images/projects/pos-api-desktop.webp",
       link: "https://pos-api.amrodev.com/",
       metrics: {
         en: "Demo project: syncs inventory and ledger journals between POS and ERP",
@@ -433,11 +440,11 @@ export const initialPortfolioData: PortfolioData = {
       }
     },
     {
-      id: "proj-invscan",
+      id: "proj-inventory-audit",
       title: {
-        en: "InvScan Warehouse Barcode Audit & Stock System",
-        ar: "نظام جرد المستودعات وتتبع المبيعات بالباركود InvScan",
-        de: "InvScan Lager-Barcode-Inventur & Audit-System"
+        en: "Inventory Audit: Warehouse Stock Counting",
+        ar: "نظام جرد المستودعات (Inventory Audit)",
+        de: "Inventory Audit: Lagerinventur-System"
       },
       category: {
         en: "Warehouse Audit",
@@ -445,21 +452,18 @@ export const initialPortfolioData: PortfolioData = {
         de: "Lagerverwaltung & Inventur"
       },
       description: {
-        en: "A demo stock-auditing and warehouse barcode-scanning app hosted at invscan.amrodev.com. Enables fast barcode scanning, automated physical stock variance detection, inventory reconciliation, and discrepancy auditing.",
-        ar: "نظام تجريبي (Demo) لجرد المستودعات بالباركود مستضاف على الرابط invscan.amrodev.com. يتيح الجرد السريع بواسطة الماسح الضوئي للباركود، كشف الفروقات بين الرصيد الفعلي والدفتري، وإصدار تقارير التسوية المخزنية.",
-        de: "Demo eines Lagerinventursystems unter invscan.amrodev.com. Ermöglicht mobiles Barcode-Scanning, automatischen Soll-Ist-Vergleich und Differenzberichte."
+        en: "A multi-company stock-counting system for web and mobile, hosted at inv.amrodev.com. Managers assign count tasks, and staff scan barcodes from the browser or the phone app, which also works offline. Supports blind counts, recounts and pack units, compares the count with book stock and exports the variances to Excel, with roles, warehouse scopes and an audit log.",
+        ar: "نظام جرد متعدد الشركات للويب والموبايل، مستضاف على الرابط inv.amrodev.com. يسند المدير مهام الجرد، ويمسح الموظفون الباركود من المتصفح أو من تطبيق الهاتف الذي يعمل أيضاً دون اتصال. يدعم الجرد الأعمى وإعادة العدّ ووحدات التعبئة، ويقارن العدّ بالرصيد الدفتري ويصدّر الفروقات إلى Excel، مع أدوار وصلاحيات ونطاق مستودعات لكل مستخدم وسجل تدقيق.",
+        de: "Mandantenfähiges Inventursystem für Web und Mobilgeräte unter inv.amrodev.com. Verantwortliche weisen Zählaufträge zu, Mitarbeitende scannen Barcodes im Browser oder in der auch offline nutzbaren App. Unterstützt Blindzählung, Nachzählung und Verpackungseinheiten, vergleicht mit dem Buchbestand und exportiert Differenzen nach Excel, mit Rollen, Lagerbereichen und Audit-Protokoll."
       },
-      tech: ["ReactJS", "Barcode Scanner", "NodeJS", "ExpressJS", "PostgreSQL"],
-      image: "/images/projects/invscan.webp",
-      link: "https://invscan.amrodev.com/",
-      demoCredentials: {
-        username: "admin",
-        password: "admin123"
-      },
+      tech: ["ReactJS", "TypeScript", "Mantine", "React Native (Expo)", "NodeJS", "ExpressJS", "PostgreSQL", "Docker"],
+      image: "/images/projects/inventory-audit-desktop.webp",
+      mobileImage: "/images/projects/inventory-audit-mobile.webp",
+      link: "https://inv.amrodev.com/",
       metrics: {
-        en: "Demo project: barcode counting with automatic variance detection",
-        ar: "مشروع تجريبي: جرد بالباركود مع كشف تلقائي للفروقات",
-        de: "Demo-Projekt: Barcode-Inventur mit automatischer Differenzerkennung"
+        en: "Demo project: barcode counting, blind counts and variance reports",
+        ar: "مشروع تجريبي: جرد بالباركود وعدّ أعمى وتقارير فروقات",
+        de: "Demo-Projekt: Barcode-Inventur, Blindzählung und Differenzberichte"
       }
     },
     {
@@ -480,38 +484,13 @@ export const initialPortfolioData: PortfolioData = {
         de: "Demo eines Bildungsportals unter afaq.amrodev.com zur Betreuung internationaler Studenten bei Studienplatzbewerbungen, Visadokumenten und Universitätszulassungen."
       },
       tech: ["ReactJS", "NodeJS", "ExpressJS", "Tailwind CSS", "Document Management"],
-      image: "/images/projects/afaq.webp",
+      image: "/images/projects/afaq-desktop.webp",
+      mobileImage: "/images/projects/afaq-mobile.webp",
       link: "https://afaq.amrodev.com/",
       metrics: {
         en: "Demo project: application tracking and document workflow",
         ar: "مشروع تجريبي: تتبع طلبات القبول وسير المستندات",
         de: "Demo-Projekt: Bewerbungsverfolgung und Dokumenten-Workflow"
-      }
-    },
-    {
-      id: "proj-afaq-lite",
-      title: {
-        en: "Afaq Lite Educational System (Student Admissions)",
-        ar: "نظام آفاق التعليمي المبسط (تأمين قبولات جامعية للطلاب)",
-        de: "Afaq Lite Bildungsportal für Studienplatz-Zulassungen"
-      },
-      category: {
-        en: "EdTech & Admissions",
-        ar: "منصات التعليم والقبولات الجامعية",
-        de: "Bildungsportal & Zulassungen"
-      },
-      description: {
-        en: "A demo of the first lightweight MVP of the admissions portal, hosted at afaq-0.amrodev.com, built before the fuller version at afaq.amrodev.com.",
-        ar: "نموذج تجريبي (Demo) للنسخة الأولى المبسطة (MVP) من منصة القبولات، مستضاف على الرابط afaq-0.amrodev.com، وقد بُني قبل النسخة الأشمل (afaq.amrodev.com).",
-        de: "Demo der ersten schlanken MVP-Version des Zulassungsportals unter afaq-0.amrodev.com, entstanden vor der umfangreicheren Version afaq.amrodev.com."
-      },
-      tech: ["ReactJS", "Vite", "Tailwind CSS", "NodeJS", "JSON API"],
-      image: "/images/projects/afaq-lite.webp",
-      link: "https://afaq-0.amrodev.com/",
-      metrics: {
-        en: "Demo project: lightweight MVP of the admissions workflow",
-        ar: "مشروع تجريبي: نسخة أولية مبسطة (MVP) من سير عمل القبولات",
-        de: "Demo-Projekt: schlanke MVP-Version des Zulassungs-Workflows"
       }
     }
   ]

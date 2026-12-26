@@ -673,6 +673,7 @@ export default function App() {
     const rawCreds = editingProj.demoCredentials;
     const hasCreds = Boolean(
       rawCreds && (
+        (rawCreds.organization && rawCreds.organization.trim().length > 0) ||
         (rawCreds.username && rawCreds.username.trim().length > 0) ||
         (rawCreds.password && rawCreds.password.trim().length > 0) ||
         (rawCreds.method && rawCreds.method.trim().length > 0)
@@ -683,6 +684,7 @@ export default function App() {
       ...editingProj,
       demoCredentials: hasCreds
         ? {
+            organization: rawCreds?.organization?.trim() || undefined,
             username: rawCreds?.username?.trim() || undefined,
             password: rawCreds?.password?.trim() || undefined,
             method: rawCreds?.method?.trim() || undefined,
