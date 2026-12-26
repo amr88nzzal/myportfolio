@@ -70,7 +70,7 @@ export const translations: Record<string, any> = {
     qrContactTitle: "Scan to Save Contact",
     qrContactSub: "Scan this QR code to message Amro instantly on WhatsApp and save his vCard details.",
     githubHeader: "GitHub",
-    githubSub: "Recently updated public repositories from @amr88nzzal",
+    githubSub: "My contribution activity over the past year (@amr88nzzal)",
     githubViewAll: "View Profile on GitHub"
   },
   ar: {
@@ -143,7 +143,7 @@ export const translations: Record<string, any> = {
     qrContactTitle: "رمز التواصل السريع QR",
     qrContactSub: "امسح الرمز ضوئياً للتواصل المباشر مع عمرو عبر واتساب وحفظ بياناته في هاتفك.",
     githubHeader: "GitHub",
-    githubSub: "أحدث المستودعات العامة على GitHub (amr88nzzal)",
+    githubSub: "نشاطي البرمجي على GitHub خلال السنة الماضية (amr88nzzal)",
     githubViewAll: "عرض الحساب على GitHub"
   },
   de: {
@@ -216,7 +216,7 @@ export const translations: Record<string, any> = {
     qrContactTitle: "Schneller QR-Kontakt",
     qrContactSub: "Scannen Sie diesen QR-Code, um Amro direkt auf WhatsApp zu kontaktieren und Kontakte zu speichern.",
     githubHeader: "GitHub",
-    githubSub: "Zuletzt aktualisierte öffentliche Repositories von @amr88nzzal",
+    githubSub: "Meine Aktivität im letzten Jahr (@amr88nzzal)",
     githubViewAll: "GitHub-Profil ansehen"
   }
 };

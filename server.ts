@@ -8,8 +8,10 @@ import crypto from 'crypto';
 import {
   safeEqual, escapeHtml, EMAIL_PATTERN, sanitizeTelegramToken, isBotUserAgent,
   describeUserAgent, countryFlag, cleanText,
-  createSessionTokens, createRateLimiter, detectImageType, orphanedUploads
+  createSessionTokens, createRateLimiter, detectImageType, orphanedUploads,
+  parseContributionCalendar
 } from './backend/utils';
+import type { ContributionCalendar } from './src/types';
 import {
   CONTACT_CHALLENGE_MAX_ATTEMPTS, CONTACT_FORM_MIN_AGE_MS, CONTACT_FORM_TOKEN_TTL_MS,
   CONTACT_SPAM_SCORE, canSendContactNotification, consumeContactFormToken,
@@ -744,11 +746,13 @@ app.post('/api/contact', rateLimit('contact', 10, 60 * 60 * 1000), async (req, r
   }
 });
 
-// GitHub profile + repositories, fetched server-side and cached for 15 minutes.
+// GitHub profile numbers + yearly contribution calendar, fetched server-side and cached for 15 minutes.
 // Avoids the 60 requests/hour per-visitor limit of the unauthenticated API and keeps visitor IPs private.
-// Optional: GITHUB_TOKEN in .env (read-only, no scopes needed) raises the server's own limit to 5000/hour.
+// The calendar comes from the public fragment github.com serves for profile pages, so it needs no token
+// and shows exactly what a visitor sees on the profile.
+// Optional: GITHUB_TOKEN in .env (read-only, no scopes needed) raises the server's own API limit to 5000/hour.
 const GITHUB_TTL_MS = 15 * 60 * 1000;
-let githubCache: { at: number; username: string; payload: { user: any; repos: any[] } } | null = null;
+let githubCache: { at: number; username: string; payload: { user: any; calendar: ContributionCalendar | null } } | null = null;
 
 function githubUsername(): string {
   const url = String(readStoredPortfolio()?.socials?.github || '');
@@ -767,57 +771,58 @@ function isValidGitHubToken(token?: string): boolean {
   return true;
 }
 
+async function fetchGithubUser(username: string) {
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'amrodev-portfolio'
+  };
+  const url = `https://api.github.com/users/${username}`;
+  const signal = () => AbortSignal.timeout(8000);
+  const token = process.env.GITHUB_TOKEN;
+  let response = await fetch(url, {
+    headers: isValidGitHubToken(token) ? { ...headers, Authorization: `Bearer ${token!.trim()}` } : headers,
+    signal: signal()
+  });
+  // A rejected token must not break the section: retry as a public request
+  if ((response.status === 401 || response.status === 403) && isValidGitHubToken(token)) {
+    console.warn('GitHub token was rejected (401/403), retrying as public unauthenticated request...');
+    response = await fetch(url, { headers, signal: signal() });
+  }
+  if (!response.ok) throw new Error(`GitHub API ${response.status}`);
+  const user = await response.json();
+  // Send only what the page displays
+  return { followers: user.followers, created_at: user.created_at, location: user.location };
+}
+
+async function fetchGithubCalendar(username: string): Promise<ContributionCalendar> {
+  const response = await fetch(`https://github.com/users/${username}/contributions`, {
+    // The day counts are parsed from English tooltips
+    headers: { Accept: 'text/html', 'Accept-Language': 'en', 'User-Agent': 'amrodev-portfolio' },
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!response.ok) throw new Error(`GitHub contributions ${response.status}`);
+  const calendar = parseContributionCalendar(await response.text());
+  if (!calendar) throw new Error('GitHub contributions: unexpected page format');
+  return calendar;
+}
+
 app.get('/api/github', rateLimit('github', 60, 60 * 60 * 1000), async (req, res) => {
   const username = githubUsername();
-  if (githubCache && githubCache.username === username && Date.now() - githubCache.at < GITHUB_TTL_MS) {
-    return res.json(githubCache.payload);
+  const previous = githubCache?.username === username ? githubCache : null;
+  if (previous && Date.now() - previous.at < GITHUB_TTL_MS) {
+    return res.json(previous.payload);
   }
-  try {
-    const baseHeaders: Record<string, string> = {
-      Accept: 'application/vnd.github+json',
-      'User-Agent': 'amrodev-portfolio'
-    };
-    const token = process.env.GITHUB_TOKEN;
-    const hasValidToken = isValidGitHubToken(token);
-    let headers: Record<string, string> = hasValidToken
-      ? { ...baseHeaders, Authorization: `Bearer ${token!.trim()}` }
-      : { ...baseHeaders };
-
-    let [userRes, reposRes] = await Promise.all([
-      fetch(`https://api.github.com/users/${username}`, { headers }),
-      fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=12`, { headers })
-    ]);
-
-    // If request failed with 401 or 403 when using token, retry immediately without token as public request
-    if ((userRes.status === 401 || userRes.status === 403 || reposRes.status === 401 || reposRes.status === 403) && headers.Authorization) {
-      console.warn('GitHub token was rejected (401/403), retrying as public unauthenticated request...');
-      headers = { ...baseHeaders };
-      [userRes, reposRes] = await Promise.all([
-        fetch(`https://api.github.com/users/${username}`, { headers }),
-        fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=12`, { headers })
-      ]);
-    }
-
-    if (!userRes.ok || !reposRes.ok) {
-      throw new Error(`GitHub API ${userRes.status}/${reposRes.status}`);
-    }
-    const user = await userRes.json();
-    const repos = (await reposRes.json()) as any[];
-    // Send only what the page displays
-    const payload = {
-      user: { public_repos: user.public_repos, followers: user.followers, created_at: user.created_at, location: user.location, html_url: user.html_url },
-      repos: (Array.isArray(repos) ? repos : []).filter((r) => !r.fork).map((r) => ({
-        id: r.id, name: r.name, description: r.description, html_url: r.html_url,
-        language: r.language, stargazers_count: r.stargazers_count, pushed_at: r.pushed_at
-      }))
-    };
-    githubCache = { at: Date.now(), username, payload };
-    return res.json(payload);
-  } catch (err) {
-    console.warn('GitHub fetch notice:', (err as Error).message);
-    // Serve stale data if we have it; otherwise an empty result (the page simply hides the section)
-    return res.json(githubCache?.payload || { user: null, repos: [] });
+  const [user, calendar] = await Promise.allSettled([fetchGithubUser(username), fetchGithubCalendar(username)]);
+  for (const result of [user, calendar]) {
+    if (result.status === 'rejected') console.warn('GitHub fetch notice:', (result.reason as Error).message);
   }
+  // The two sources fail independently; keep the last good copy of whichever failed
+  const payload = {
+    user: user.status === 'fulfilled' ? user.value : previous?.payload.user ?? null,
+    calendar: calendar.status === 'fulfilled' ? calendar.value : previous?.payload.calendar ?? null
+  };
+  githubCache = { at: Date.now(), username, payload };
+  return res.json(payload);
 });
 
 // Optional visit alert (once per hour per IP, only if enabled in the CMS and the visitor consented).

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   safeEqual, escapeHtml, EMAIL_PATTERN, sanitizeTelegramToken, isBotUserAgent,
   createSessionTokens, createRateLimiter, detectImageType, UPLOAD_NAME,
-  referencedImageFiles, orphanedUploads, describeUserAgent, countryFlag, cleanText
+  referencedImageFiles, orphanedUploads, describeUserAgent, countryFlag, cleanText, parseContributionCalendar
 } from '../backend/utils';
 
 test('safeEqual compares secrets exactly', () => {
@@ -154,4 +154,30 @@ test('countryFlag and cleanText handle untrusted values', () => {
   assert.equal(countryFlag('<b>'), '');
   assert.equal(cleanText('a\nb\tc', 120), 'a b c');
   assert.equal(cleanText('x'.repeat(500), 10).length, 10);
+});
+
+test('parseContributionCalendar reads days, counts and total in date order', () => {
+  const day = (id: string, date: string, level: number, tip: string) =>
+    `<td tabindex="0" style="width: 10px" data-date="${date}" id="${id}" data-level="${level}" role="gridcell" class="ContributionCalendar-day"></td>
+     <tool-tip id="tooltip-${id}" for="${id}" popover="manual" class="sr-only">${tip}</tool-tip>`;
+  const html = `<table><td class="ContributionCalendar-label">Sun</td>
+    ${day('d-0-1', '2026-01-11', 4, '1,204 contributions on January 11th.')}
+    ${day('d-0-0', '2026-01-04', 0, 'No contributions on January 4th.')}
+    ${day('d-1-0', '2026-01-05', 1, '1 contribution on January 5th.')}</table>
+    <div data-level="2" class="legend"></div>`;
+  assert.deepEqual(parseContributionCalendar(html), {
+    total: 1205,
+    days: [
+      { date: '2026-01-04', count: 0, level: 0 },
+      { date: '2026-01-05', count: 1, level: 1 },
+      { date: '2026-01-11', count: 1204, level: 4 }
+    ]
+  });
+});
+
+test('parseContributionCalendar rejects pages it cannot read', () => {
+  assert.equal(parseContributionCalendar(''), null);
+  assert.equal(parseContributionCalendar('<html><body>Not Found</body></html>'), null);
+  // A day without a readable count must not be shown as zero
+  assert.equal(parseContributionCalendar('<td data-date="2026-01-04" id="x" data-level="3"></td>'), null);
 });

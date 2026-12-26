@@ -116,7 +116,7 @@
 `contactForm` (يتضمن الحقل المخفي `website`: مصيدة للروبوتات، إن امتلأ يتجاهل الخادم الرسالة)، `isSendingMessage`، `lastSubmittedMessage`، `showAutoReply` (نافذة التأكيد تختفي بعد 12 ثانية).
 
 ### هـ) GitHub
-`githubUser` و`githubRepos` و`loadingGithub` — تُملأ من الخادم عبر `GET /api/github`.
+`githubUser` و`githubCalendar` و`loadingGithub` — تُملأ من الخادم عبر `GET /api/github`.
 
 ### و) الإدارة
 `isAdminUnlocked`، `showAdminPanel`، `showAdminEntry`، `adminCode`، `adminError`، `adminTab`، `adminToken`، `isSendingOtp`، `otpStatus`، `integrationsStatus`، `customPortrait`، `isUploadingImage`، وحالات التحرير `editingExp/Proj/Edu/SkillCat` مع أعلام «جديد».
@@ -132,13 +132,13 @@
 | **التهيئة (Hydration)** | مرة عند التحميل | يطلب `/api/portfolio`؛ يقبل الرد فقط إن تطابق `dataVersion`؛ وإلا يرجع إلى `localStorage` بشرط أن يكون حديثاً؛ وإلا الافتراضي. ويضبط الثيم الأولي |
 | تحميل بيانات المدير | عند تعيين `adminToken` | يعيد جلب `/api/portfolio` و`/api/messages` بالتوكن |
 | صنف `dark` | عند تغيّر `darkMode` | يضيف/يزيل الصنف ويحفظ `theme` |
-| **GitHub** | مرة عند التحميل (وعند تغيّر رابط GitHub) | `GET /api/github` — الخادم يجلب `users/{name}` وأحدث المستودعات ويخزّنها 15 دقيقة |
+| **GitHub** | مرة عند التحميل (وعند تغيّر رابط GitHub) | `GET /api/github` — الخادم يجلب `users/{name}` ومخطط المساهمات السنوي ويخزّنهما 15 دقيقة |
 | **Scroll Spy** | مرة عند التحميل | `IntersectionObserver` يحدّد القسم الظاهر ويميّزه في القائمة |
 | بيانات تبويب الإدارة | عند فتح تبويب الرسائل/التكاملات | يحمّل الرسائل أو حالة التكاملات |
 | `lang/dir/title/description` | عند تغيّر اللغة أو المحتوى | مزامنة وسوم الصفحة |
 | **Visit ping** | مرة بعد ثانيتين | `POST /api/visit` صامت لتنبيه الزيارات |
 
-> **احتياط GitHub:** عند فشل الجلب يعيد الخادم آخر بيانات مخزّنة (إن وجدت) وإلا قائمة فارغة فيختفي القسم بلا خطأ. ضع `GITHUB_TOKEN` في `.env` لرفع حد الخادم.
+> **احتياط GitHub:** عند فشل الجلب يعيد الخادم آخر بيانات مخزّنة (إن وجدت) وإلا `null`: تظهر «—» في الأرقام ويختفي المخطط بلا خطأ. المخطط لا يحتاج توكن؛ `GITHUB_TOKEN` في `.env` يرفع حد أرقام الحساب فقط.
 
 ---
 
@@ -167,7 +167,7 @@
 | المشاريع التجريبية | `#projects` | بطاقات من `portfolio.projects` مع شارة **Demo**، التقنيات، الوصف، وزر «فتح العرض التجريبي» |
 | الخبرات | `#experience` | تبويبات + بطاقات زمنية، وطيّ ما بعد آخر 3 |
 | المهارات | `#skills` | فئات المهارات بمستويات 1–5، المؤهلات العلمية، اللغات |
-| GitHub | `#github` | إحصاءات الحساب (مستودعات، متابعون، سنة الانضمام، الموقع) وأحدث 6 مستودعات غير مستنسخة (non-fork) |
+| GitHub | `#github` | إحصاءات الحساب (مساهمات السنة، متابعون، سنة الانضمام، الموقع) ومخطط المساهمات السنوي (`ContributionCalendar`) |
 | التواصل | `#contact` | أزرار (واتساب/تيليغرام/بريد/هاتف تظهر فقط إن كانت القيمة موجودة) + النموذج |
 | التذييل | — | حقوق، روابط GitHub/LinkedIn (عند وجودها)، بريد |
 
