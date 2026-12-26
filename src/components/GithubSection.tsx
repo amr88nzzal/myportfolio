@@ -1,17 +1,18 @@
 import React from 'react';
-import { ExternalLink, Github, Star } from 'lucide-react';
+import { ExternalLink, Github } from 'lucide-react';
 import { translations } from '../i18n';
-import type { PortfolioData } from '../types';
+import type { ContributionCalendar as CalendarData, PortfolioData } from '../types';
 import { type Lang } from '../lib/helpers';
+import ContributionCalendar from './ContributionCalendar';
 
 interface GithubSectionProps {
-  githubRepos: any;
+  githubCalendar: CalendarData | null;
   githubUser: any;
   lang: Lang;
   portfolio: PortfolioData;
 }
 
-export default function GithubSection({ githubRepos, githubUser, lang, portfolio }: GithubSectionProps) {
+export default function GithubSection({ githubCalendar, githubUser, lang, portfolio }: GithubSectionProps) {
   return (
     <>
       <section id="github" className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 rounded-2xl max-w-6xl mx-auto space-y-6 shadow-sm">
@@ -34,8 +35,8 @@ export default function GithubSection({ githubRepos, githubUser, lang, portfolio
         {/* GitHub Stats Cards Bar */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="p-3 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl text-center">
-            <span className="text-[11px] font-mono text-slate-400 block uppercase">{lang === 'ar' ? 'المستودعات العامة' : lang === 'de' ? 'Öffentliche Repos' : 'Public Repos'}</span>
-            <span className="text-lg font-bold text-amber-600 font-mono">{githubUser?.public_repos ?? '—'}</span>
+            <span className="text-[11px] font-mono text-slate-400 block uppercase">{lang === 'ar' ? 'مساهمات السنة' : lang === 'de' ? 'Beiträge (1 Jahr)' : 'Contributions (1y)'}</span>
+            <span className="text-lg font-bold text-amber-600 font-mono">{githubCalendar?.total.toLocaleString('en-US') ?? '—'}</span>
           </div>
           <div className="p-3 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl text-center">
             <span className="text-[11px] font-mono text-slate-400 block uppercase">{lang === 'ar' ? 'المتابعون' : lang === 'de' ? 'Follower' : 'Followers'}</span>
@@ -51,25 +52,7 @@ export default function GithubSection({ githubRepos, githubUser, lang, portfolio
           </div>
         </div>
 
-        {/* Recently updated public repositories */}
-        {githubRepos.filter((r: any) => !r.fork).length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {githubRepos.filter((r: any) => !r.fork).slice(0, 6).map((repo: any) => (
-              <a key={repo.id} href={repo.html_url} target="_blank" rel="noopener noreferrer" className="block p-4 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl hover:border-amber-600/40 transition-colors space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-amber-600 truncate">{repo.name}</span>
-                  <ExternalLink size={12} className="text-slate-400 shrink-0" />
-                </div>
-                <p className="text-xs text-slate-600 dark:text-zinc-300 line-clamp-2 min-h-[2rem]">{repo.description || ''}</p>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-400">
-                  {repo.language && <span>{repo.language}</span>}
-                  <span className="inline-flex items-center gap-1"><Star size={11} /> {repo.stargazers_count}</span>
-                  <span>{new Date(repo.pushed_at).toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'de' ? 'de-DE' : 'en-GB', { year: 'numeric', month: 'short' })}</span>
-                </div>
-              </a>
-            ))}
-          </div>
-        )}
+        {githubCalendar && <ContributionCalendar calendar={githubCalendar} lang={lang} />}
       </section>
     </>
   );

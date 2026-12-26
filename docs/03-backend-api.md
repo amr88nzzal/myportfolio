@@ -120,7 +120,7 @@ flowchart TD
 | الطريقة والمسار | الوصول | الوصف |
 | :--- | :-: | :--- |
 | `POST /api/upload-image` | 🔐 | **جسم:** `{base64Data, fileName}` حيث `base64Data` رابط `data:image/(png\|jpeg\|webp\|gif);base64,...`. **الفحوص:** الحجم ≤ 5MB وأكبر من 100 بايت؛ **نوع الملف الحقيقي** يُحدَّد من أول بايتات الملف (PNG/JPEG/GIF/WEBP) لا من الاسم أو MIME. **الحفظ:** `src/assets/images/user_upload_<وقت>_<عشوائي>.<ext>`. **الرد:** `{success, imageUrl:"/src/assets/images/..."}` |
-| `GET /api/github` | 🌐 (محدود) | حساب GitHub المضبوط في لوحة الإدارة (أو `amr88nzzal`): `{user:{public_repos,followers,created_at,location,html_url}, repos:[...]}`. يخزَّن 15 دقيقة، وعند فشل GitHub يعيد آخر نسخة مخزّنة أو `{user:null,repos:[]}`. يُرجِع المستودعات غير المستنسخة فقط (حتى 12) |
+| `GET /api/github` | 🌐 (محدود) | حساب GitHub المضبوط في لوحة الإدارة (أو `amr88nzzal`): `{user:{followers,created_at,location}, calendar:{total, days:[{date,count,level}]}}`. يخزَّن 15 دقيقة، وعند فشل GitHub يعيد آخر نسخة مخزّنة أو `null` لكل جزء على حدة. المخطط يُقرأ من `github.com/users/{name}/contributions` (صفحة عامة غير موثّقة رسمياً) عبر `parseContributionCalendar` |
 
 ---
 

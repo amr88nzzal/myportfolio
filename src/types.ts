@@ -147,3 +147,14 @@ export interface PortfolioData {
   skills: SkillCategory[];
   projects: Project[];
 }
+
+export interface ContributionDay {
+  date: string; // YYYY-MM-DD
+  count: number;
+  level: number; // 0-4, as graded by GitHub
+}
+
+export interface ContributionCalendar {
+  total: number;
+  days: ContributionDay[]; // oldest first
+}

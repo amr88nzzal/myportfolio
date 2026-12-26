@@ -21,7 +21,7 @@ flowchart LR
 
     API -->|تنبيهات| TG[✈️ Telegram Bot API]
     API -->|تنبيهات / OTP| SMTP[📧 خادم SMTP]
-    API -->|بيانات الحساب - كاش 15 دقيقة| GH[🐙 api.github.com]
+    API -->|بيانات الحساب - كاش 15 دقيقة| GH[🐙 api.github.com + github.com]
 ```
 
 **نقطة مهمة:** بيانات GitHub يجلبها **الخادم** ويخزّنها 15 دقيقة (`GET /api/github`)، فلا يتصل متصفح الزائر بـ GitHub ولا يتأثر بحد الطلبات.

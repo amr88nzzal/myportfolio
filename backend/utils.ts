@@ -1,6 +1,7 @@
 // Pure helpers used by server.ts. They have no Express/Node-server dependencies,
 // so they can be unit-tested (see tests/utils.test.ts).
 import crypto from 'crypto';
+import type { ContributionCalendar, ContributionDay } from '../src/types';
 
 // ---------------------------------------------------------------------------
 // Strings
@@ -166,4 +167,40 @@ export function referencedImageFiles(data: unknown): Set<string> {
 export function orphanedUploads(previous: unknown, next: unknown): string[] {
   const stillUsed = referencedImageFiles(next);
   return [...referencedImageFiles(previous)].filter((file) => !stillUsed.has(file) && UPLOAD_NAME.test(file));
+}
+
+// ---------------------------------------------------------------------------
+// GitHub contribution calendar
+// ---------------------------------------------------------------------------
+
+/**
+ * Reads the HTML fragment of github.com/users/<name>/contributions.
+ * Each day is a cell with data-date and data-level (0-4); its count is only in the tooltip
+ * linked by `for`, e.g. "12 contributions on May 3rd." or "No contributions on ...".
+ * Returns null when the page does not look like a calendar with readable counts.
+ */
+export function parseContributionCalendar(html: string): ContributionCalendar | null {
+  const attribute = (tag: string, name: string) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+
+  const counts = new Map<string, number>();
+  for (const [, tag, text] of html.matchAll(/<tool-tip(\s[^>]*)>([^<]*)/g)) {
+    const id = attribute(tag, 'for');
+    const count = text.trim().match(/^(No|[\d,]+) contributions?\b/)?.[1];
+    if (id && count) counts.set(id, count === 'No' ? 0 : Number(count.replace(/,/g, '')));
+  }
+
+  const days: ContributionDay[] = [];
+  for (const [tag] of html.matchAll(/<(?:td|rect)\s[^>]*>/g)) {
+    const date = attribute(tag, 'data-date');
+    const level = Number(attribute(tag, 'data-level'));
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !(level >= 0 && level <= 4)) continue;
+    const count = counts.get(attribute(tag, 'id') ?? '');
+    if (count === undefined) return null;
+    days.push({ date, count, level });
+  }
+  if (days.length === 0) return null;
+
+  // The table is written weekday by weekday; the page needs calendar order
+  days.sort((a, b) => a.date.localeCompare(b.date));
+  return { total: days.reduce((sum, day) => sum + day.count, 0), days };
 }

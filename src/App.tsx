@@ -25,7 +25,7 @@ import AdminPanel from './components/AdminPanel';
 import CvViewerOverlay from './components/CvViewerOverlay';
 import SiteHeader from './components/SiteHeader';
 import PrintableCv from './components/PrintableCv';
-import { PortfolioData, ContactMessage, WorkExperience, SkillCategory, Project, EducationItem } from './types';
+import { PortfolioData, ContactMessage, WorkExperience, SkillCategory, Project, EducationItem, ContributionCalendar } from './types';
 
 // Multi-language Translation Dictionary
 export default function App() {
@@ -78,8 +78,8 @@ export default function App() {
   const contactFormTokenRef = useRef<{ token: string; fetchedAt: number; minAgeMs: number; expiresAt: number } | null>(null);
   const contactChallengeTokenRef = useRef<string>('');
 
-  // GitHub Repos and Events state
-  const [githubRepos, setGithubRepos] = useState<any[]>([]);
+  // GitHub profile numbers and contribution calendar
+  const [githubCalendar, setGithubCalendar] = useState<ContributionCalendar | null>(null);
   const [githubUser, setGithubUser] = useState<any | null>(null);
   const [loadingGithub, setLoadingGithub] = useState<boolean>(true);
 
@@ -219,7 +219,7 @@ export default function App() {
         if (res.ok) {
           const d = await res.json();
           setGithubUser(d.user || null);
-          setGithubRepos(Array.isArray(d.repos) ? d.repos : []);
+          setGithubCalendar(d.calendar?.days?.length ? d.calendar : null);
         }
       } catch (err) {
         console.warn('Notice loading GitHub data:', err);
@@ -967,9 +967,9 @@ export default function App() {
           portfolio={portfolio}
         />
 
-        {/* GITHUB: RECENTLY UPDATED PUBLIC REPOSITORIES */}
+        {/* GITHUB: YEARLY CONTRIBUTION CALENDAR */}
         <GithubSection
-          githubRepos={githubRepos}
+          githubCalendar={githubCalendar}
           githubUser={githubUser}
           lang={lang}
           portfolio={portfolio}

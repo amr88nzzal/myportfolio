@@ -210,6 +210,23 @@
   box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--gold) 45%, transparent);
 }
 
+/* GitHub contribution squares: one gold ramp, stronger = more activity.
+   Dark mode has its own steps, running from dim to bright. */
+.contributions {
+  --level-0: #E8ECF3;
+  --level-1: #D3AE60;
+  --level-2: #AE8839;
+  --level-3: #82601D;
+  --level-4: #4E370C;
+}
+.dark .contributions {
+  --level-0: #1E2A44;
+  --level-1: #5E4C26;
+  --level-2: #8D6F34;
+  --level-3: #BE9850;
+  --level-4: #F0D595;
+}
+
 /* Arabic words inside monospace labels fall back to Cairo; letter-spacing would
    break the joined Arabic letters, so drop it on RTL pages. */
 [dir="rtl"] .font-mono { letter-spacing: 0; }
