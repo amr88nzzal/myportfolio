@@ -395,9 +395,9 @@ export const initialPortfolioData: PortfolioData = {
         de: "Personalwesen & Payroll"
       },
       description: {
-        en: "A comprehensive enterprise Human Resources and Payroll Management System hosted at hr.amrodev.com. Features complete employee lifecycle management, multi-branch attendance tracking, leave requests with attachments, automated payroll calculation, loan and deduction tracking, organizational charts, and financial ledger journal integration.",
-        ar: "نظام متكامل لإدارة الموارد البشرية والرواتب المؤسسي مستضاف على الرابط hr.amrodev.com. يغطي دورة حياة الموظف كاملة، تتبع الحضور والانصراف متعدد الفروع، إدارة الإجازات والعهد والسلف، احتساب مسير الرواتب الآلي وإصدار القسائم، الهيكل التنظيمي، والربط المحاسبي مع قيود اليومية.",
-        de: "Umfassendes Enterprise-Personal- und Abrechnungssystem unter hr.amrodev.com. Beinhaltet vollständige Mitarbeiterverwaltung, Zeiterfassung über mehrere Standorte, Urlaubsanträge, automatische Gehaltsabrechnung, Darlehensverwaltung, Organigramme und Buchhaltungsanbindung."
+        en: "An HR and payroll system hosted at hr.amrodev.com. Covers the full employee lifecycle: files and documents, attendance and shifts across branches, leave, loans, company assets, and an approvals inbox. Payroll is calculated automatically, and every payslip line explains how it was worked out. Includes an organization chart, ledger journal integration, and reports that export to Excel and PDF.",
+        ar: "نظام متكامل لإدارة الموارد البشرية والرواتب مستضاف على الرابط hr.amrodev.com. يغطي دورة حياة الموظف كاملة: الملفات والوثائق، والحضور والورديات متعددة الفروع، والإجازات والسلف والعهد، وصندوق موحّد للموافقات. تُحتسب الرواتب آلياً، وكل بند في القسيمة يشرح كيف حُسب. ويشمل الهيكل التنظيمي والربط المحاسبي مع قيود اليومية وتقارير تُصدَّر إلى Excel وPDF.",
+        de: "Personal- und Abrechnungssystem unter hr.amrodev.com. Deckt den gesamten Mitarbeiterzyklus ab: Akten und Dokumente, Zeiterfassung und Schichten über mehrere Standorte, Urlaub, Darlehen, Firmeneigentum und ein zentraler Genehmigungseingang. Gehälter werden automatisch berechnet, und jede Zeile der Abrechnung erklärt ihre Berechnung. Mit Organigramm, Buchhaltungsanbindung und Berichten als Excel und PDF."
       },
       tech: ["ReactJS", "NodeJS", "TypeScript", "PostgreSQL", "Tailwind CSS", "Docker", "REST APIs"],
       image: "/images/projects/hr-desktop.webp",
