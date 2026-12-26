@@ -52,7 +52,7 @@
 ### `Project`
 | الحقل | ملاحظة |
 | :--- | :--- |
-| `id` | مثل `proj-pos-system` |
+| `id` | مثل `proj-orcastra` |
 | `title`, `category`, `description`, `metrics` | `{en,ar,de}` |
 | `tech` | `string[]` (تظهر كوسوم) |
 | `image` | مسار صورة المشروع، عادة `/src/assets/images/...` |
@@ -81,7 +81,7 @@
 | الخبرات | `exp-bmw`, `exp-sahli`, `exp-aljawaden`, `exp-solider`, `exp-reback`, `exp-rotana`, `exp-julia` |
 | المؤهلات | `edu-dev` (شهادة التطوير)، `edu-accounting` (بكالوريوس المحاسبة) |
 | فئات المهارات | `cat-fintech`, `cat-dev`, `cat-languages` |
-| المشاريع | `proj-orcastra`, `proj-hrms`, `proj-pos-system`, `proj-pos-api`, `proj-invscan`, `proj-afaq-erp`, `proj-afaq-lite` |
+| المشاريع | `proj-orcastra`, `proj-hrms`, `proj-pos-api`, `proj-inventory-audit`, `proj-afaq-erp` |
 
 ---
 

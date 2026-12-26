@@ -11,6 +11,8 @@ interface ProjectsSectionProps {
 }
 
 export default function ProjectsSection({ lang, portfolio }: ProjectsSectionProps) {
+  // The first project is a full-width card; pick the column count that fills the rows below it
+  const threeColumns = (portfolio.projects.length - 1) % 3 === 0;
   return (
     <>
       <section id="projects" className="space-y-6">
@@ -20,12 +22,12 @@ export default function ProjectsSection({ lang, portfolio }: ProjectsSectionProp
           <p className="text-xs text-slate-500 dark:text-zinc-400">{translations[lang].projectsSub}</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+        <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 max-w-6xl mx-auto ${threeColumns ? 'lg:grid-cols-3' : ''}`}>
           {portfolio.projects.map((project, index) => {
             // The first project leads the section as a full-width card
             const featured = index === 0;
             return (
-            <article key={project.id} className={`group bg-white dark:bg-[#111A2E] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/80 flex flex-col hover:shadow-lg hover:border-gold-deep/50 dark:hover:border-gold/40 transition-[box-shadow,border-color] duration-300 ${featured ? 'md:col-span-2 lg:col-span-3 lg:flex-row' : ''}`}>
+            <article key={project.id} className={`group bg-white dark:bg-[#111A2E] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/80 flex flex-col hover:shadow-lg hover:border-gold-deep/50 dark:hover:border-gold/40 transition-[box-shadow,border-color] duration-300 ${featured ? 'md:col-span-full lg:flex-row' : ''}`}>
               <ProjectFrame image={project.image} mobileImage={project.mobileImage} alt={project.title[lang]} link={project.link} className={featured ? 'lg:w-[62%] lg:shrink-0' : ''} />
 
               <div className={`p-5 space-y-3 flex-1 min-w-0 flex flex-col justify-between ${featured ? 'lg:p-7' : ''}`}>

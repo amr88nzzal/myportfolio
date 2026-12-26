@@ -414,33 +414,6 @@ export const initialPortfolioData: PortfolioData = {
       }
     },
     {
-      id: "proj-pos-system",
-      title: {
-        en: "POS Point of Sale & Cash Terminal System",
-        ar: "نظام نقطة البيع الصندوقي والمحاسبي (POS)",
-        de: "POS Kassensystem & Abrechnung"
-      },
-      category: {
-        en: "Fintech & POS",
-        ar: "أنظمة التكنولوجيا المالية ونقاط البيع",
-        de: "Finanztechnologie & Kassensystem"
-      },
-      description: {
-        en: "A demo POS cash terminal (web & offline) hosted at pos.amrodev.com. Showcases fast item scanning, multi-pay tender, real-time drawer reconciliation, invoice printing, and instant daily sales analytics.",
-        ar: "نظام نقطة بيع تجريبي (Demo) مستضاف على الرابط pos.amrodev.com. يعرض الجرد السريع للمنتجات، المبيعات الفورية، طباعة الفواتير، التسويات اليومية الصندوقية، ومتابعة الأرباح وحركات المبيعات لحظة بلحظة.",
-        de: "Demo eines POS-Kassensystems unter pos.amrodev.com. Zeigt schnelles Produktscanning, Belegerstellung, Kassenabstimmung und Echtzeit-Umsatzanalysen."
-      },
-      tech: ["ReactJS", "NodeJS", "ExpressJS", "Tailwind CSS", "REST APIs"],
-      image: "/images/projects/pos-desktop.webp",
-      mobileImage: "/images/projects/pos-mobile.webp",
-      link: "https://pos.amrodev.com/",
-      metrics: {
-        en: "Demo project: fast scanning, multi-payment checkout and drawer reconciliation",
-        ar: "مشروع تجريبي: مسح سريع ودفع متعدد الطرق وتسوية الصندوق",
-        de: "Demo-Projekt: schnelles Scannen, Mehrfachzahlung und Kassenabstimmung"
-      }
-    },
-    {
       id: "proj-pos-api",
       title: {
         en: "POS Sahlisoft RESTful API Bridge Gateway",
@@ -467,11 +440,11 @@ export const initialPortfolioData: PortfolioData = {
       }
     },
     {
-      id: "proj-invscan",
+      id: "proj-inventory-audit",
       title: {
-        en: "InvScan Warehouse Barcode Audit & Stock System",
-        ar: "نظام جرد المستودعات وتتبع المبيعات بالباركود InvScan",
-        de: "InvScan Lager-Barcode-Inventur & Audit-System"
+        en: "Inventory Audit: Warehouse Stock Counting",
+        ar: "نظام جرد المستودعات (Inventory Audit)",
+        de: "Inventory Audit: Lagerinventur-System"
       },
       category: {
         en: "Warehouse Audit",
@@ -479,22 +452,18 @@ export const initialPortfolioData: PortfolioData = {
         de: "Lagerverwaltung & Inventur"
       },
       description: {
-        en: "A demo stock-auditing and warehouse barcode-scanning app hosted at invscan.amrodev.com. Enables fast barcode scanning, automated physical stock variance detection, inventory reconciliation, and discrepancy auditing.",
-        ar: "نظام تجريبي (Demo) لجرد المستودعات بالباركود مستضاف على الرابط invscan.amrodev.com. يتيح الجرد السريع بواسطة الماسح الضوئي للباركود، كشف الفروقات بين الرصيد الفعلي والدفتري، وإصدار تقارير التسوية المخزنية.",
-        de: "Demo eines Lagerinventursystems unter invscan.amrodev.com. Ermöglicht mobiles Barcode-Scanning, automatischen Soll-Ist-Vergleich und Differenzberichte."
+        en: "A multi-company stock-counting system for web and mobile, hosted at inv.amrodev.com. Managers assign count tasks, and staff scan barcodes from the browser or the phone app, which also works offline. Supports blind counts, recounts and pack units, compares the count with book stock and exports the variances to Excel, with roles, warehouse scopes and an audit log.",
+        ar: "نظام جرد متعدد الشركات للويب والموبايل، مستضاف على الرابط inv.amrodev.com. يسند المدير مهام الجرد، ويمسح الموظفون الباركود من المتصفح أو من تطبيق الهاتف الذي يعمل أيضاً دون اتصال. يدعم الجرد الأعمى وإعادة العدّ ووحدات التعبئة، ويقارن العدّ بالرصيد الدفتري ويصدّر الفروقات إلى Excel، مع أدوار وصلاحيات ونطاق مستودعات لكل مستخدم وسجل تدقيق.",
+        de: "Mandantenfähiges Inventursystem für Web und Mobilgeräte unter inv.amrodev.com. Verantwortliche weisen Zählaufträge zu, Mitarbeitende scannen Barcodes im Browser oder in der auch offline nutzbaren App. Unterstützt Blindzählung, Nachzählung und Verpackungseinheiten, vergleicht mit dem Buchbestand und exportiert Differenzen nach Excel, mit Rollen, Lagerbereichen und Audit-Protokoll."
       },
-      tech: ["ReactJS", "Barcode Scanner", "NodeJS", "ExpressJS", "PostgreSQL"],
-      image: "/images/projects/invscan-desktop.webp",
-      mobileImage: "/images/projects/invscan-mobile.webp",
-      link: "https://invscan.amrodev.com/",
-      demoCredentials: {
-        username: "admin",
-        password: "admin123"
-      },
+      tech: ["ReactJS", "TypeScript", "Mantine", "React Native (Expo)", "NodeJS", "ExpressJS", "PostgreSQL", "Docker"],
+      image: "/images/projects/inventory-audit-desktop.webp",
+      mobileImage: "/images/projects/inventory-audit-mobile.webp",
+      link: "https://inv.amrodev.com/",
       metrics: {
-        en: "Demo project: barcode counting with automatic variance detection",
-        ar: "مشروع تجريبي: جرد بالباركود مع كشف تلقائي للفروقات",
-        de: "Demo-Projekt: Barcode-Inventur mit automatischer Differenzerkennung"
+        en: "Demo project: barcode counting, blind counts and variance reports",
+        ar: "مشروع تجريبي: جرد بالباركود وعدّ أعمى وتقارير فروقات",
+        de: "Demo-Projekt: Barcode-Inventur, Blindzählung und Differenzberichte"
       }
     },
     {
@@ -522,33 +491,6 @@ export const initialPortfolioData: PortfolioData = {
         en: "Demo project: application tracking and document workflow",
         ar: "مشروع تجريبي: تتبع طلبات القبول وسير المستندات",
         de: "Demo-Projekt: Bewerbungsverfolgung und Dokumenten-Workflow"
-      }
-    },
-    {
-      id: "proj-afaq-lite",
-      title: {
-        en: "Afaq Lite Educational System (Student Admissions)",
-        ar: "نظام آفاق التعليمي المبسط (تأمين قبولات جامعية للطلاب)",
-        de: "Afaq Lite Bildungsportal für Studienplatz-Zulassungen"
-      },
-      category: {
-        en: "EdTech & Admissions",
-        ar: "منصات التعليم والقبولات الجامعية",
-        de: "Bildungsportal & Zulassungen"
-      },
-      description: {
-        en: "A demo of the first lightweight MVP of the admissions portal, hosted at afaq-0.amrodev.com, built before the fuller version at afaq.amrodev.com.",
-        ar: "نموذج تجريبي (Demo) للنسخة الأولى المبسطة (MVP) من منصة القبولات، مستضاف على الرابط afaq-0.amrodev.com، وقد بُني قبل النسخة الأشمل (afaq.amrodev.com).",
-        de: "Demo der ersten schlanken MVP-Version des Zulassungsportals unter afaq-0.amrodev.com, entstanden vor der umfangreicheren Version afaq.amrodev.com."
-      },
-      tech: ["ReactJS", "Vite", "Tailwind CSS", "NodeJS", "JSON API"],
-      image: "/images/projects/afaq-lite-desktop.webp",
-      mobileImage: "/images/projects/afaq-lite-mobile.webp",
-      link: "https://afaq-0.amrodev.com/",
-      metrics: {
-        en: "Demo project: lightweight MVP of the admissions workflow",
-        ar: "مشروع تجريبي: نسخة أولية مبسطة (MVP) من سير عمل القبولات",
-        de: "Demo-Projekt: schlanke MVP-Version des Zulassungs-Workflows"
       }
     }
   ]
