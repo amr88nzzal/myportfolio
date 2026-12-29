@@ -41,6 +41,11 @@ export function isBotUserAgent(userAgent: string | undefined): boolean {
   return !ua || /bot|crawl|spider|slurp|preview|monitor|uptime|curl|wget|python-requests|headless|lighthouse|facebookexternalhit/i.test(ua);
 }
 
+/** True only when a visit ping carries the visitor's explicit agreement to the visit notice. */
+export function hasVisitConsent(body: unknown): boolean {
+  return (body as { consent?: { visit?: unknown } } | null | undefined)?.consent?.visit === true;
+}
+
 /** Rough browser / OS / device summary from a User-Agent string (no external library). */
 export function describeUserAgent(userAgent: string | undefined): { browser: string; os: string; device: string } {
   const ua = String(userAgent || '');

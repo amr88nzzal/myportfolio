@@ -68,3 +68,10 @@ test('normalizeConsent never shares details without the visit notice', async () 
   assert.deepEqual(normalizeConsent({ visit: false, device: true, location: true, analytics: true }), { visit: false, device: false, location: false, analytics: true });
   assert.deepEqual(normalizeConsent({ visit: true, device: false, location: true, analytics: false }), { visit: true, device: false, location: true, analytics: false });
 });
+
+test('collectVisitInfo sends the visit agreement the server requires', async () => {
+  const { collectVisitInfo } = await import('../src/lib/helpers');
+  const { hasVisitConsent } = await import('../backend/utils');
+  assert.equal(hasVisitConsent(collectVisitInfo('ar', { visit: true, device: false, location: false })), true);
+  assert.equal(hasVisitConsent(collectVisitInfo('ar', { visit: false, device: false, location: false })), false);
+});
