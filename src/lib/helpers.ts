@@ -31,8 +31,8 @@ export const tickerText: Record<'en' | 'ar' | 'de', string> = {
 };
 
 /** What the browser can tell about a visit, limited to what the visitor allowed (no cookies, no fingerprinting). */
-export function collectVisitInfo(lang: Lang, consent: { device: boolean; location: boolean }) {
-  const info: Record<string, unknown> = { lang, consent: { device: !!consent.device, location: !!consent.location } };
+export function collectVisitInfo(lang: Lang, consent: { visit: boolean; device: boolean; location: boolean }) {
+  const info: Record<string, unknown> = { lang, consent: { visit: !!consent.visit, device: !!consent.device, location: !!consent.location } };
   try {
     info.page = location.pathname + location.hash;
     const params = new URLSearchParams(location.search);

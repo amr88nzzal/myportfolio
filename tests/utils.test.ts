@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  safeEqual, escapeHtml, EMAIL_PATTERN, sanitizeTelegramToken, isBotUserAgent,
+  safeEqual, escapeHtml, EMAIL_PATTERN, sanitizeTelegramToken, isBotUserAgent, hasVisitConsent,
   createSessionTokens, createRateLimiter, detectImageType, UPLOAD_NAME,
   referencedImageFiles, orphanedUploads, describeUserAgent, countryFlag, cleanText, parseContributionCalendar
 } from '../backend/utils';
@@ -180,4 +180,12 @@ test('parseContributionCalendar rejects pages it cannot read', () => {
   assert.equal(parseContributionCalendar('<html><body>Not Found</body></html>'), null);
   // A day without a readable count must not be shown as zero
   assert.equal(parseContributionCalendar('<td data-date="2026-01-04" id="x" data-level="3"></td>'), null);
+});
+
+test('hasVisitConsent accepts only an explicit visit agreement', () => {
+  assert.equal(hasVisitConsent({ lang: 'ar', consent: { visit: true } }), true);
+  for (const body of [
+    undefined, null, {}, { lang: 'ar' }, { consent: null }, { consent: { visit: false } },
+    { consent: { visit: 'true' } }, { consent: { device: true, location: true } },
+  ]) assert.equal(hasVisitConsent(body), false, JSON.stringify(body));
 });

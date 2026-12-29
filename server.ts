@@ -6,7 +6,7 @@ import nodemailer from 'nodemailer';
 import fs from 'fs';
 import crypto from 'crypto';
 import {
-  safeEqual, escapeHtml, EMAIL_PATTERN, sanitizeTelegramToken, isBotUserAgent,
+  safeEqual, escapeHtml, EMAIL_PATTERN, sanitizeTelegramToken, isBotUserAgent, hasVisitConsent,
   describeUserAgent, countryFlag, cleanText,
   createSessionTokens, createRateLimiter, detectImageType, orphanedUploads,
   parseContributionCalendar
@@ -828,7 +828,12 @@ app.get('/api/github', rateLimit('github', 60, 60 * 60 * 1000), async (req, res)
 // Optional visit alert (once per hour per IP, only if enabled in the CMS and the visitor consented).
 // Location comes from Cloudflare headers only (no third-party IP lookup):
 // CF-IPCountry is always sent; city/region need Cloudflare's "Add visitor location headers" Managed Transform.
-app.post('/api/visit', rateLimit('visit', 1, 60 * 60 * 1000), async (req, res) => {
+// Pings without explicit consent (old open tabs, direct calls) are dropped before the rate limit,
+// so they neither send an alert nor use up the hourly slot of a visitor who agrees later.
+app.post('/api/visit', (req, res, next) => {
+  if (!hasVisitConsent(req.body)) return res.json({ success: true });
+  next();
+}, rateLimit('visit', 1, 60 * 60 * 1000), async (req, res) => {
   try {
     const ua = req.headers['user-agent'];
     if (!isBotUserAgent(ua) && readIntegrations().visitAlertsEnabled) {
