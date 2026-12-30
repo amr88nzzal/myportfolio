@@ -1,6 +1,6 @@
 # 9️⃣ الاختبارات الآلية (Testing)
 
-المشروع يحتوي **43 اختباراً آلياً** تعمل بأداة الاختبار المدمجة في Node (`node:test`) بلا اعتماديات إضافية.
+المشروع يحتوي **49 اختباراً آلياً** تعمل بأداة الاختبار المدمجة في Node (`node:test`) بلا اعتماديات إضافية.
 
 ## 1. التشغيل
 
@@ -60,4 +60,4 @@ npm test
 - **جودة الترجمة نفسها** لا يمكن اختبارها آلياً؛ الاختبار يضمن الوجود والتطابق فقط.
 
 ## 5. التشغيل التلقائي (CI)
-يوجد ملف GitHub Actions (`.github/workflows/ci.yml`) يشغّل عند كل push إلى `main` وعند كل Pull Request، على Node 20: `npm ci --legacy-peer-deps` ثم `npm run lint` ثم `npm test` ثم `npm run build`.
+يوجد ملف GitHub Actions (`.github/workflows/ci.yml`) يشغّل عند كل push إلى `main` وعند كل Pull Request، على Node 24: `npm ci --legacy-peer-deps` ثم `npm run lint` ثم `npm test` ثم `npm run build`.

@@ -9,7 +9,7 @@ import {
   safeEqual, escapeHtml, EMAIL_PATTERN, sanitizeTelegramToken, isBotUserAgent, hasVisitConsent,
   describeUserAgent, countryFlag, cleanText,
   createSessionTokens, createRateLimiter, detectImageType, orphanedUploads,
-  parseContributionCalendar
+  parseContributionCalendar, truncateText
 } from './backend/utils';
 import type { ContributionCalendar } from './src/types';
 import {
@@ -118,7 +118,9 @@ const requireAdmin: express.RequestHandler = (req, res, next) => {
 };
 
 // In-memory store for dynamic Admin OTP passcodes (valid for 10 minutes)
-let activeAdminOTP: { code: string; expiresAt: number } | null = null;
+// A code is burned after a few wrong guesses, whatever IP they come from, so it cannot be brute-forced.
+const ADMIN_OTP_MAX_FAILURES = 5;
+let activeAdminOTP: { code: string; expiresAt: number; failures: number } | null = null;
 
 // Helper to sanitize Telegram Bot Token if full API URL was provided
 // API: Generate Random OTP Passcode and send via Telegram & Email
@@ -126,7 +128,7 @@ app.post('/api/request-otp', rateLimit('request-otp', 3, 15 * 60 * 1000), async 
   try {
     const generatedPin = crypto.randomInt(100000, 1000000).toString();
     const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
-    activeAdminOTP = { code: generatedPin, expiresAt };
+    activeAdminOTP = { code: generatedPin, expiresAt, failures: 0 };
 
     console.log('[ADMIN OTP] A new one-time code was generated (expires in 10 minutes).');
 
@@ -186,7 +188,8 @@ app.post('/api/request-otp', rateLimit('request-otp', 3, 15 * 60 * 1000), async 
           text: alertText,
           html: `<div style="font-family: Arial, sans-serif; padding: 24px; border-radius: 12px; background: #0f172a; color: #ffffff; max-w: 500px;"><h2 style="color: #d97706; margin-top: 0;">🔐 Security Passcode Request</h2><p style="font-size: 15px; color: #cbd5e1;">Your single-use passcode to access the Admin Control Panel is:</p><div style="font-size: 32px; font-weight: bold; letter-spacing: 6px; color: #f59e0b; background: #1e293b; padding: 16px; border-radius: 8px; text-align: center; margin: 20px 0; font-family: monospace;">${generatedPin}</div><p style="font-size: 12px; color: #94a3b8;">This code is valid for 10 minutes. If you did not request this, please ignore this email.</p></div>`
         });
-        dispatchedTo.push(`Email (${emailTo})`);
+        // This reply is public: name the channel only, never the address
+        dispatchedTo.push('Email');
         console.log(`[EMAIL SUCCESS] OTP email delivered to: ${emailTo}`);
       } catch (mailErr: any) {
         emailError = mailErr.message || 'SMTP delivery failed';
@@ -230,6 +233,7 @@ app.post('/api/verify-admin', rateLimit('verify-admin', 10, 15 * 60 * 1000), (re
     console.log(`[ADMIN AUTH] Admin unlocked via ${isOTPValid ? 'one-time code' : 'password'}`);
     return res.json({ success: true, token: signAdminToken() });
   }
+  if (activeAdminOTP && ++activeAdminOTP.failures >= ADMIN_OTP_MAX_FAILURES) activeAdminOTP = null;
   console.warn('[ADMIN AUTH] Failed unlock attempt');
   return res.status(401).json({ success: false, error: 'Invalid passcode or expired code' });
 });
@@ -305,9 +309,9 @@ app.get('/api/portfolio', (req, res) => {
     if (fs.existsSync(portfolioStorePath)) {
       const raw = fs.readFileSync(portfolioStorePath, 'utf-8');
       const data = JSON.parse(raw);
-      // Public visitors never receive integration secrets (bot token / chat id)
+      // Public visitors never receive integration secrets or the private alert address
       if (!isValidAdminToken(bearerToken(req)) && data && data.integrations) {
-        data.integrations = { ...data.integrations, telegramBotToken: '', telegramChatId: '' };
+        data.integrations = { ...data.integrations, telegramBotToken: '', telegramChatId: '', emailAlertAddress: '' };
       }
       return res.json(data);
     }
@@ -336,7 +340,7 @@ app.post('/api/portfolio', requireAdmin, (req, res) => {
     d.integrations = { ...(d.integrations || {}), telegramBotToken: '', telegramChatId: '' };
 
     const previous = readStoredPortfolio();
-    fs.writeFileSync(portfolioStorePath, JSON.stringify(d, null, 2), 'utf-8');
+    writeJsonAtomic(portfolioStorePath, d);
 
     // Remove admin-uploaded images that are no longer used anywhere (replaced photos, deleted projects)
     if (previous) {
@@ -355,9 +359,11 @@ app.post('/api/portfolio', requireAdmin, (req, res) => {
 // API: Reset Portfolio to Default
 app.post('/api/reset-portfolio', requireAdmin, (req, res) => {
   try {
-    if (fs.existsSync(portfolioStorePath)) {
-      fs.unlinkSync(portfolioStorePath);
-    }
+    // Only the content is reset: the alert switches are settings and must survive.
+    // A store without a name is ignored by the page, which then shows the default content.
+    const integrations = readStoredPortfolio()?.integrations;
+    if (integrations) writeJsonAtomic(portfolioStorePath, { integrations });
+    else if (fs.existsSync(portfolioStorePath)) fs.unlinkSync(portfolioStorePath);
     return res.json({ success: true, message: 'Portfolio reset to default successfully' });
   } catch (err: any) {
     console.error('Error resetting portfolio store:', err);
@@ -396,7 +402,7 @@ app.patch('/api/messages/:id/read', requireAdmin, (req, res) => {
   const idx = msgs.findIndex((m) => m.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Message not found' });
   msgs[idx] = { ...msgs[idx], isRead: true };
-  fs.writeFileSync(messagesStorePath, JSON.stringify(msgs, null, 2), 'utf-8');
+  writeJsonAtomic(messagesStorePath, msgs);
   return res.json({ success: true });
 });
 
@@ -405,7 +411,7 @@ app.delete('/api/messages/:id', requireAdmin, (req, res) => {
   const msgs = readMessages();
   const next = msgs.filter((m) => m.id !== req.params.id);
   if (next.length === msgs.length) return res.status(404).json({ error: 'Message not found' });
-  fs.writeFileSync(messagesStorePath, JSON.stringify(next, null, 2), 'utf-8');
+  writeJsonAtomic(messagesStorePath, next);
   return res.json({ success: true });
 });
 
@@ -449,16 +455,21 @@ function readIntegrations() {
   };
 }
 
+// Telegram refuses texts over 4096 characters; this leaves room for name, e-mail, subject and labels.
+// The full message is always in the CMS inbox.
+const TELEGRAM_MESSAGE_CHARS = 3500;
+
 async function sendServerTelegram(html: string): Promise<void> {
   const botToken = sanitizeTelegramToken(process.env.TELEGRAM_BOT_TOKEN || '');
   const chatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
   if (!botToken || !chatId) return;
   try {
-    await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+    const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chatId, text: html, parse_mode: 'HTML' })
     });
+    if (!response.ok) console.error(`Telegram alert rejected: HTTP ${response.status}`);
   } catch (err) {
     console.error('Telegram alert failed');
   }
@@ -726,7 +737,7 @@ app.post('/api/contact', rateLimit('contact', 10, 60 * 60 * 1000), async (req, r
       await Promise.all([
         telegramConfigured
           ? sendServerTelegram(
-              `✉️ <b>New Contact Form Submission</b>\n\n<b>From:</b> ${escapeHtml(name)}\n<b>Email:</b> ${escapeHtml(email)}\n<b>Subject:</b> ${escapeHtml(subject)}\n<b>Message:</b>\n<i>${escapeHtml(message)}</i>`
+              `✉️ <b>New Contact Form Submission</b>\n\n<b>From:</b> ${escapeHtml(name)}\n<b>Email:</b> ${escapeHtml(email)}\n<b>Subject:</b> ${escapeHtml(subject)}\n<b>Message:</b>\n<i>${escapeHtml(truncateText(message, TELEGRAM_MESSAGE_CHARS))}</i>`
             )
           : Promise.resolve(),
         emailConfigured
@@ -752,7 +763,8 @@ app.post('/api/contact', rateLimit('contact', 10, 60 * 60 * 1000), async (req, r
 // and shows exactly what a visitor sees on the profile.
 // Optional: GITHUB_TOKEN in .env (read-only, no scopes needed) raises the server's own API limit to 5000/hour.
 const GITHUB_TTL_MS = 15 * 60 * 1000;
-let githubCache: { at: number; username: string; payload: { user: any; calendar: ContributionCalendar | null } } | null = null;
+const GITHUB_RETRY_MS = 60 * 1000; // after a failed fetch, try again soon instead of showing gaps for 15 minutes
+let githubCache: { expiresAt: number; username: string; payload: { user: any; calendar: ContributionCalendar | null } } | null = null;
 
 function githubUsername(): string {
   const url = String(readStoredPortfolio()?.socials?.github || '');
@@ -809,7 +821,7 @@ async function fetchGithubCalendar(username: string): Promise<ContributionCalend
 app.get('/api/github', rateLimit('github', 60, 60 * 60 * 1000), async (req, res) => {
   const username = githubUsername();
   const previous = githubCache?.username === username ? githubCache : null;
-  if (previous && Date.now() - previous.at < GITHUB_TTL_MS) {
+  if (previous && Date.now() < previous.expiresAt) {
     return res.json(previous.payload);
   }
   const [user, calendar] = await Promise.allSettled([fetchGithubUser(username), fetchGithubCalendar(username)]);
@@ -821,7 +833,8 @@ app.get('/api/github', rateLimit('github', 60, 60 * 60 * 1000), async (req, res)
     user: user.status === 'fulfilled' ? user.value : previous?.payload.user ?? null,
     calendar: calendar.status === 'fulfilled' ? calendar.value : previous?.payload.calendar ?? null
   };
-  githubCache = { at: Date.now(), username, payload };
+  const complete = user.status === 'fulfilled' && calendar.status === 'fulfilled';
+  githubCache = { expiresAt: Date.now() + (complete ? GITHUB_TTL_MS : GITHUB_RETRY_MS), username, payload };
   return res.json(payload);
 });
 

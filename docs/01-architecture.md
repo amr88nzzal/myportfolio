@@ -36,8 +36,8 @@ flowchart LR
 | الأدوات | Vite 8 + `@vitejs/plugin-react` | |
 | الخادم | Express 4 + `tsx` | يُشغَّل TypeScript مباشرة بلا ترجمة مسبقة |
 | البريد | Nodemailer | SMTP (افتراضياً Gmail) |
-| الحاويات | Docker (Node 20 Alpine) متعدد المراحل | |
-| الاختبارات | `node:test` + `tsx` | 43 اختباراً (انظر `09-testing.md`) |
+| الحاويات | Docker (Node 24 Alpine) متعدد المراحل | |
+| الاختبارات | `node:test` + `tsx` | 49 اختباراً (انظر `09-testing.md`) |
 
 ## 4. أوضاع التشغيل
 

@@ -57,7 +57,7 @@ flowchart TD
 ```
 
 - **التوكن:** `"<انتهاء-بالميلي-ثانية>.<HMAC-SHA256>"`، صلاحيته **ساعتان**، يُتحقق منه بـ `timingSafeEqual`.
-- **الرمز المؤقت (OTP):** 6 أرقام عبر `crypto.randomInt`، صالح **10 دقائق**، **استخدام واحد**، محفوظ في ذاكرة العملية (يضيع عند إعادة التشغيل)، ولا يُكتب في السجل.
+- **الرمز المؤقت (OTP):** 6 أرقام عبر `crypto.randomInt`، صالح **10 دقائق**، **استخدام واحد**، يُلغى بعد **5 محاولات خاطئة** من أي IP، محفوظ في ذاكرة العملية (يضيع عند إعادة التشغيل)، ولا يُكتب في السجل.
 - **المقارنات** كلها بزمن ثابت (`safeEqual`).
 
 ---
@@ -89,7 +89,7 @@ flowchart TD
 | :--- | :-: | :--- |
 | `GET /api/portfolio` | 🌐 | يعيد المحتوى المحفوظ (`portfolio-store.json`) أو `null`. غير المدير يحصل على `telegramBotToken` و`telegramChatId` فارغين |
 | `POST /api/portfolio` | 🔐 | يحفظ المحتوى. يتحقق من: `name` نص غير فارغ، `portraitImage` نص غير فارغ، و`experiences/projects/education/skills` مصفوفات (وإلا `400`). **يفرّغ دائماً** `telegramBotToken` و`telegramChatId`. بعد الحفظ **يحذف الصور المرفوعة** (`user_upload_*`) التي كانت مستخدمة وصارت غير مستخدمة |
-| `POST /api/reset-portfolio` | 🔐 | يحذف `portfolio-store.json` فيعود الموقع للمحتوى الافتراضي. لا يمس الرسائل |
+| `POST /api/reset-portfolio` | 🔐 | يعيد المحتوى الافتراضي ويُبقي إعدادات التنبيهات فقط في `portfolio-store.json`. لا يمس الرسائل |
 
 ### 5.2 الرسائل والتواصل
 
@@ -109,7 +109,7 @@ flowchart TD
 | الطريقة والمسار | الوصول | الوصف |
 | :--- | :-: | :--- |
 | `POST /api/verify-admin` | 🌐 (محدود) | **جسم:** `{code}`. **نجاح:** `{success:true, token}`. **فشل:** `401 {success:false, error}` |
-| `POST /api/request-otp` | 🌐 (محدود) | يولّد رمزاً ويرسله. **الرد:** `{success, codeSent, channels[], message}` (لا يتضمن الرمز أبداً) |
+| `POST /api/request-otp` | 🌐 (محدود) | يولّد رمزاً ويرسله. **الرد:** `{success, codeSent, channels[], message}` (لا يتضمن الرمز ولا عنوان البريد أبداً) |
 | `POST /api/visit` | 🌐 (محدود) | **جسم:** `{lang}`. يرسل تنبيه زيارة إلى تيليغرام **فقط** إن كان `visitAlertsEnabled` مفعلاً في لوحة الإدارة، ويتجاهل الروبوتات وأدوات المراقبة (حسب `User-Agent`). يرد دائماً `{success:true}` |
 | `POST /api/notify-telegram` | 🔐 | **جسم:** `{message}` (HTML). يستخدم بيانات `.env` فقط. (يُستخدم لزر الاختبار) |
 | `POST /api/notify-email` | 🔐 | **جسم:** `{to?, subject, body}`. يرسل عبر SMTP، وإن لم يُضبط SMTP يكتفي بتسجيل الرسالة في السجل ويرد نجاحاً مع تنبيه نصي |
@@ -120,7 +120,7 @@ flowchart TD
 | الطريقة والمسار | الوصول | الوصف |
 | :--- | :-: | :--- |
 | `POST /api/upload-image` | 🔐 | **جسم:** `{base64Data, fileName}` حيث `base64Data` رابط `data:image/(png\|jpeg\|webp\|gif);base64,...`. **الفحوص:** الحجم ≤ 5MB وأكبر من 100 بايت؛ **نوع الملف الحقيقي** يُحدَّد من أول بايتات الملف (PNG/JPEG/GIF/WEBP) لا من الاسم أو MIME. **الحفظ:** `src/assets/images/user_upload_<وقت>_<عشوائي>.<ext>`. **الرد:** `{success, imageUrl:"/src/assets/images/..."}` |
-| `GET /api/github` | 🌐 (محدود) | حساب GitHub المضبوط في لوحة الإدارة (أو `amr88nzzal`): `{user:{followers,created_at,location}, calendar:{total, days:[{date,count,level}]}}`. يخزَّن 15 دقيقة، وعند فشل GitHub يعيد آخر نسخة مخزّنة أو `null` لكل جزء على حدة. المخطط يُقرأ من `github.com/users/{name}/contributions` (صفحة عامة غير موثّقة رسمياً) عبر `parseContributionCalendar` |
+| `GET /api/github` | 🌐 (محدود) | حساب GitHub المضبوط في لوحة الإدارة (أو `amr88nzzal`): `{user:{followers,created_at,location}, calendar:{total, days:[{date,count,level}]}}`. يخزَّن 15 دقيقة (ودقيقة واحدة إن فشل أحد الجزأين)، وعند فشل GitHub يعيد آخر نسخة مخزّنة أو `null` لكل جزء على حدة. المخطط يُقرأ من `github.com/users/{name}/contributions` (صفحة عامة غير موثّقة رسمياً) عبر `parseContributionCalendar` |
 
 ---
 

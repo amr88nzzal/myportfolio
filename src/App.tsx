@@ -177,7 +177,12 @@ export default function App() {
     const headers = { Authorization: `Bearer ${adminToken}` };
     fetch('/api/portfolio', { headers })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d && d.name && d.dataVersion === initialPortfolioData.dataVersion) setPortfolio(d); })
+      .then((d) => {
+        if (d?.name && d.dataVersion === initialPortfolioData.dataVersion) setPortfolio(d);
+        // Content saved for an older dataVersion is replaced by the defaults, but the alert switches are
+        // settings: without them the next save of anything would silently turn the alerts off.
+        else if (d?.integrations) setPortfolio((p) => ({ ...p, integrations: { ...p.integrations, ...d.integrations } }));
+      })
       .catch(() => {});
     fetch('/api/messages', { headers })
       .then((r) => (r.ok ? r.json() : []))
@@ -520,7 +525,7 @@ export default function App() {
     const res = await adminFetch('/api/reset-portfolio', { method: 'POST' });
     if (!res.ok) return;
     try { localStorage.removeItem('amro_portfolio'); } catch { /* ignore */ }
-    setPortfolio(initialPortfolioData);
+    setPortfolio((p) => ({ ...initialPortfolioData, integrations: p.integrations }));
     setCustomPortrait(initialPortfolioData.portraitImage);
     lockAdmin();
     setShowAdminPanel(false);
@@ -997,7 +1002,7 @@ export default function App() {
       {showBackToTop && (
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          aria-label="Back to top"
+          aria-label={tr3('Back to top', 'العودة إلى الأعلى', 'Nach oben')}
           className="fixed bottom-6 start-6 z-40 h-11 w-11 rounded-full bg-amber-600 text-white shadow-lg flex items-center justify-center hover:bg-amber-700 transition-colors print:hidden"
         >
           <ChevronUp size={20} />

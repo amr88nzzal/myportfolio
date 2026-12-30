@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ShieldCheck, X } from 'lucide-react';
 import type { Lang } from '../lib/helpers';
+import { useEscapeKey } from '../lib/useEscapeKey';
 import { type Consent, type ConsentChoices, FULL_CONSENT, NO_CONSENT, OPEN_PRIVACY_SETTINGS_EVENT, normalizeConsent, readConsent, saveConsent } from '../lib/consent';
 
 type Text = Record<Lang, string>;
@@ -93,12 +94,7 @@ export default function PrivacyConsent({ lang, textDirection, onChange }: Privac
     return () => window.removeEventListener(OPEN_PRIVACY_SETTINGS_EVENT, open);
   }, []);
 
-  useEffect(() => {
-    if (!showSettings) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowSettings(false); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [showSettings]);
+  useEscapeKey(showSettings, () => setShowSettings(false));
 
   const commit = (next: ConsentChoices) => {
     const saved = saveConsent(next);

@@ -1,6 +1,7 @@
 import React from 'react';
 import { FileDown, X } from 'lucide-react';
 import { type Lang } from '../lib/helpers';
+import { useEscapeKey } from '../lib/useEscapeKey';
 
 interface CvLanguageModalProps {
   downloadCvFile: (...args: any[]) => any;
@@ -12,14 +13,15 @@ interface CvLanguageModalProps {
 }
 
 export default function CvLanguageModal({ downloadCvFile, handlePrintCV, lang, setOnScreenCvLang, setShowCvModal, showCvModal }: CvLanguageModalProps) {
+  useEscapeKey(showCvModal, () => setShowCvModal(false));
   return (
     <>
       {showCvModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 print:hidden" style={{ direction: lang === 'ar' ? 'rtl' : 'ltr' }}>
-          <div className="bg-white dark:bg-[#111A2E] max-w-lg w-full rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 text-center">
+          <div role="dialog" aria-modal="true" aria-labelledby="cv-modal-title" className="bg-white dark:bg-[#111A2E] max-w-lg w-full rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 text-center">
             <div className="flex justify-between items-center border-b pb-2">
-              <span className="text-xs font-mono text-amber-600 font-bold uppercase tracking-wider">{lang === 'ar' ? 'مركز السيرة الذاتية' : lang === 'de' ? 'Bewerbungs-Center' : 'CV Document Center'}</span>
-              <button onClick={() => setShowCvModal(false)} className="text-slate-400 hover:text-black"><X size={18}/></button>
+              <span id="cv-modal-title" className="text-xs font-mono text-amber-600 font-bold uppercase tracking-wider">{lang === 'ar' ? 'مركز السيرة الذاتية' : lang === 'de' ? 'Bewerbungs-Center' : 'CV Document Center'}</span>
+              <button autoFocus onClick={() => setShowCvModal(false)} aria-label={lang === 'ar' ? 'إغلاق' : lang === 'de' ? 'Schließen' : 'Close'} className="text-slate-400 hover:text-black"><X size={18}/></button>
             </div>
             <p className="text-xs text-slate-500 dark:text-zinc-400">
               {lang === 'ar' ? 'اختر اللغة المفضلة لعرض السيرة الذاتية على الشاشة أو طباعتها وحفظها كملف PDF:' : lang === 'de' ? 'Wählen Sie Ihre bevorzugte Sprache zum Ansehen oder Drucken als PDF:' : 'Select your preferred language to view on-screen or print/save as a PDF document:'}
@@ -82,7 +84,7 @@ export default function CvLanguageModal({ downloadCvFile, handlePrintCV, lang, s
 
             </div>
             <p className="text-[10px] text-slate-400">
-              {lang === 'ar' ? 'تلميح: عند الطباعة، قم بتفعيل خيار "رسومات الخلفية" في إعدادات متصفحك لحفظ الألوان والخطوط.' : 'Tip: In the print settings, make sure "Background graphics" is enabled to preserve colors and typography.'}
+              {lang === 'ar' ? 'تلميح: عند الطباعة، قم بتفعيل خيار "رسومات الخلفية" في إعدادات متصفحك لحفظ الألوان والخطوط.' : lang === 'de' ? 'Tipp: Aktivieren Sie im Druckdialog „Hintergrundgrafiken“, damit Farben und Schriften erhalten bleiben.' : 'Tip: In the print settings, make sure "Background graphics" is enabled to preserve colors and typography.'}
             </p>
           </div>
         </div>
