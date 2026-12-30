@@ -289,15 +289,15 @@ export const initialPortfolioData: PortfolioData = {
         de: "Deutsch- und Integrationskurs"
       },
       school: {
-        en: "Germany",
-        ar: "ألمانيا",
-        de: "Deutschland"
+        en: "inlingua Dresden, Germany",
+        ar: "inlingua دريسدن، ألمانيا",
+        de: "inlingua Dresden"
       },
       period: "07.2023 - 02.2024",
       details: {
-        en: "Language learning and integration in Germany before joining BMW Group.",
-        ar: "تعلّم اللغة والاندماج في ألمانيا قبل العمل في BMW.",
-        de: "Spracherwerb und Integration in Deutschland vor dem Einstieg bei der BMW Group."
+        en: "Certificates: German B1 and \"Leben in Deutschland\" (Life in Germany).",
+        ar: "الشهادات: اللغة الألمانية B1 واختبار «الحياة في ألمانيا» (Leben in Deutschland).",
+        de: "Abschlüsse: Deutsch B1 und „Leben in Deutschland“."
       }
     },
     {
