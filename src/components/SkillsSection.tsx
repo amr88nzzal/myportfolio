@@ -51,7 +51,7 @@ export default function SkillsSection({ lang, portfolio }: SkillsSectionProps) {
             <GraduationCap size={15} />
             <span>{translations[lang].educationTitle}</span>
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
             {portfolio.education.map((edu) => (
               <div key={edu.id} className="space-y-0.5">
                 <p className="font-bold text-slate-800 dark:text-white">{edu.degree[lang]}</p>

@@ -1,7 +1,7 @@
 import { PortfolioData } from './types';
 
 export const initialPortfolioData: PortfolioData = {
-  dataVersion: 12,
+  dataVersion: 13,
   name: "Amro Nazzal",
   portraitImage: "/images/amro-portrait.jpg",
   title: {
@@ -279,6 +279,25 @@ export const initialPortfolioData: PortfolioData = {
         en: "Ongoing since November 2026.",
         ar: "مستمرة منذ نوفمبر 2026.",
         de: "Laufend seit November 2026."
+      }
+    },
+    {
+      id: "edu-integration",
+      degree: {
+        en: "German Language and Integration Course",
+        ar: "دورة اللغة الألمانية والاندماج",
+        de: "Deutsch- und Integrationskurs"
+      },
+      school: {
+        en: "Germany",
+        ar: "ألمانيا",
+        de: "Deutschland"
+      },
+      period: "07.2023 - 02.2024",
+      details: {
+        en: "Language learning and integration in Germany before joining BMW Group.",
+        ar: "تعلّم اللغة والاندماج في ألمانيا قبل العمل في BMW.",
+        de: "Spracherwerb und Integration in Deutschland vor dem Einstieg bei der BMW Group."
       }
     },
     {
