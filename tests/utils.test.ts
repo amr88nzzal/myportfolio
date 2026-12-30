@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   safeEqual, escapeHtml, EMAIL_PATTERN, sanitizeTelegramToken, isBotUserAgent, hasVisitConsent,
   createSessionTokens, createRateLimiter, detectImageType, UPLOAD_NAME,
-  referencedImageFiles, orphanedUploads, describeUserAgent, countryFlag, cleanText, parseContributionCalendar
+  referencedImageFiles, orphanedUploads, describeUserAgent, countryFlag, cleanText, parseContributionCalendar, truncateText
 } from '../backend/utils';
 
 test('safeEqual compares secrets exactly', () => {
@@ -188,4 +188,15 @@ test('hasVisitConsent accepts only an explicit visit agreement', () => {
     undefined, null, {}, { lang: 'ar' }, { consent: null }, { consent: { visit: false } },
     { consent: { visit: 'true' } }, { consent: { device: true, location: true } },
   ]) assert.equal(hasVisitConsent(body), false, JSON.stringify(body));
+});
+
+test('truncateText keeps short text and marks the cut in long text', () => {
+  assert.equal(truncateText('short', 10), 'short');
+  assert.equal(truncateText('exactly-10', 10), 'exactly-10');
+  assert.equal(truncateText('abcdef', 3), 'abc…');
+});
+
+test('truncateText never leaves half an emoji behind', () => {
+  assert.equal(truncateText('ab😀cd', 3), 'ab…');
+  assert.equal(truncateText('ab😀cd', 4), 'ab😀…');
 });

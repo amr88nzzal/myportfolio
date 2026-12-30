@@ -1,6 +1,7 @@
 import React from 'react';
 import { FileDown, X } from 'lucide-react';
 import type { PortfolioData } from '../types';
+import { useEscapeKey } from '../lib/useEscapeKey';
 
 interface CvViewerOverlayProps {
   onScreenCvLang: 'en' | 'ar' | 'de' | null;
@@ -10,11 +11,12 @@ interface CvViewerOverlayProps {
 }
 
 export default function CvViewerOverlay({ onScreenCvLang, portfolio, setCvLanguage, setOnScreenCvLang }: CvViewerOverlayProps) {
+  useEscapeKey(onScreenCvLang !== null, () => setOnScreenCvLang(null));
   return (
     <>
       {onScreenCvLang && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0a0a0c]/90 backdrop-blur-md flex justify-center p-4 sm:p-8 print:hidden" dir={onScreenCvLang === 'ar' ? 'rtl' : 'ltr'}>
-          <div className="max-w-4xl w-full bg-white dark:bg-[#0F1729] text-slate-900 dark:text-slate-100 p-6 sm:p-12 rounded-2xl shadow-2xl relative border border-slate-200 dark:border-slate-800 flex flex-col justify-between h-fit animate-in fade-in zoom-in-95 duration-200">
+          <div role="dialog" aria-modal="true" aria-label={`${portfolio.name} – CV`} className="max-w-4xl w-full bg-white dark:bg-[#0F1729] text-slate-900 dark:text-slate-100 p-6 sm:p-12 rounded-2xl shadow-2xl relative border border-slate-200 dark:border-slate-800 flex flex-col justify-between h-fit animate-in fade-in zoom-in-95 duration-200">
             {/* Close & Action floating panel */}
             <div className={`absolute top-4 ${onScreenCvLang === 'ar' ? 'left-4' : 'right-4'} flex gap-2`}>
               <button 
@@ -28,6 +30,7 @@ export default function CvViewerOverlay({ onScreenCvLang, portfolio, setCvLangua
                 <span>{onScreenCvLang === 'ar' ? 'طباعة / PDF' : onScreenCvLang === 'de' ? 'Drucken / PDF' : 'Print / PDF'}</span>
               </button>
               <button 
+                autoFocus
                 onClick={() => setOnScreenCvLang(null)}
                 className="bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all flex items-center gap-1 shadow-md hover:scale-[1.02]"
               >

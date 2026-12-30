@@ -91,6 +91,12 @@ export function cleanText(value: unknown, max = 120): string {
   return String(value ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, max);
 }
 
+/** Shortens long text and marks the cut, without splitting an emoji (surrogate pair) in half. */
+export function truncateText(value: string, max: number): string {
+  if (value.length <= max) return value;
+  return `${value.slice(0, max).replace(/[\uD800-\uDBFF]$/, '')}…`;
+}
+
 // ---------------------------------------------------------------------------
 // Admin session tokens: "<expiry-ms>.<HMAC-SHA256(expiry)>"
 // ---------------------------------------------------------------------------

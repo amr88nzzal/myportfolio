@@ -43,7 +43,7 @@ export default function GithubSection({ githubCalendar, githubUser, lang, portfo
             <span className="text-lg font-bold text-amber-600 font-mono">{githubUser?.followers ?? '—'}</span>
           </div>
           <div className="p-3 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl text-center">
-            <span className="text-[11px] font-mono text-slate-400 block uppercase">{lang === 'ar' ? 'النشاط التراكمي' : lang === 'de' ? 'Aktivität' : 'Active Since'}</span>
+            <span className="text-[11px] font-mono text-slate-400 block uppercase">{lang === 'ar' ? 'نشط منذ' : lang === 'de' ? 'Aktiv seit' : 'Active Since'}</span>
             <span className="text-lg font-bold text-amber-600 font-mono">{githubUser?.created_at ? new Date(githubUser.created_at).getFullYear() : '—'}</span>
           </div>
           <div className="p-3 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl text-center">

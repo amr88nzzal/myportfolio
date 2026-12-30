@@ -20,12 +20,12 @@
 
 ## 🧱 التقنيات
 
-React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · Express 4 · Node 20 · Docker · Nodemailer (SMTP) · Telegram Bot API.
+React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · Express 4 · Node 24 · Docker · Nodemailer (SMTP) · Telegram Bot API.
 
 ## 🚀 التشغيل المحلي
 
 ```bash
-# 1) المتطلبات: Node.js 20+
+# 1) المتطلبات: Node.js 22+
 npm install --legacy-peer-deps
 
 # 2) أنشئ ملف .env من النموذج واملأ القيم التي تحتاجها
@@ -43,7 +43,7 @@ npm run dev
 | `npm run build` | بناء الواجهة إلى `dist/` (`vite build`) |
 | `npm run preview` | تشغيل الخادم بوضع الإنتاج محلياً (بعد `build`) |
 | `npm run lint` | فحص الأنواع `tsc --noEmit` |
-| `npm test` | 43 اختباراً آلياً (منطق الخادم وحماية التواصل، اللغة، سلامة المحتوى) |
+| `npm test` | 49 اختباراً آلياً (منطق الخادم وحماية التواصل، اللغة، سلامة المحتوى) |
 | `npm run clean` | حذف `dist` |
 
 ## 🐳 النشر (مختصر)
