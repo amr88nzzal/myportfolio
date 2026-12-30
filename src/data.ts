@@ -1,7 +1,7 @@
 import { PortfolioData } from './types';
 
 export const initialPortfolioData: PortfolioData = {
-  dataVersion: 11,
+  dataVersion: 12,
   name: "Amro Nazzal",
   portraitImage: "/images/amro-portrait.jpg",
   title: {
@@ -10,9 +10,9 @@ export const initialPortfolioData: PortfolioData = {
     de: "Spezialist für Finanzsysteme & Full-Stack-Entwickler"
   },
   summary: {
-    en: "Highly versatile professional with 10+ years of proven experience in Accounting, Financial Management, and Software Development. Expert in bridging the gap between complex financial requirements and technical delivery. Combines strong analytical abilities with modern Full-Stack JavaScript skills (React, Node.js, PostgreSQL) to design, consult, and implement enterprise-grade financial systems. Seeking an ERP Consulting, FinTech, or Business Analysis role.",
-    ar: "متخصص متعدد القدرات يتمتع بخبرة تزيد عن 10 سنوات في المحاسبة والإدارة المالية وتطوير البرمجيات. خبير في سد الفجوة بين المتطلبات المالية المعقدة والحلول التقنية المبتكرة. يجمع بين المهارات التحليلية القوية والخبرة الحديثة في تطوير البرمجيات متكاملة الخدمات (React, Node.js, PostgreSQL) لتصميم وتنفيذ الحلول والأنظمة المالية للمؤسسات. أبحث عن دور في استشارات ERP أو التكنولوجيا المالية (FinTech) أو تحليل الأعمال.",
-    de: "Äußerst vielseitiger Fachmann mit über 10 Jahren bewährter Erfahrung in Rechnungswesen, Finanzmanagement und Softwareentwicklung. Experte darin, die Lücke zwischen komplexen Finanzanforderungen und deren technischer Umsetzung zu schließen. Verbindet starke analytische Fähigkeiten mit modernen Full-Stack-JavaScript-Kenntnissen (React, Node.js, PostgreSQL), um finanzielle ERP-Systeme für Unternehmen zu entwerfen und zu implementieren. Gesucht: eine Position in ERP-Beratung, FinTech oder Business-Analyse."
+    en: "Highly versatile professional with 10+ years of proven experience in Accounting, Financial Management, and Software Development. Expert in bridging the gap between complex financial requirements and technical delivery. Combines strong analytical abilities with modern Full-Stack JavaScript skills (React, Node.js, PostgreSQL) to design, consult, and implement enterprise-grade financial systems. Seeking a role in ERP consulting or FinTech.",
+    ar: "متخصص متعدد القدرات يتمتع بخبرة تزيد عن 10 سنوات في المحاسبة والإدارة المالية وتطوير البرمجيات. خبير في سد الفجوة بين المتطلبات المالية المعقدة والحلول التقنية المبتكرة. يجمع بين المهارات التحليلية القوية والخبرة الحديثة في تطوير البرمجيات متكاملة الخدمات (React, Node.js, PostgreSQL) لتصميم وتنفيذ الحلول والأنظمة المالية للمؤسسات. أبحث عن دور في استشارات ERP أو التكنولوجيا المالية (FinTech).",
+    de: "Äußerst vielseitiger Fachmann mit über 10 Jahren bewährter Erfahrung in Rechnungswesen, Finanzmanagement und Softwareentwicklung. Experte darin, die Lücke zwischen komplexen Finanzanforderungen und deren technischer Umsetzung zu schließen. Verbindet starke analytische Fähigkeiten mit modernen Full-Stack-JavaScript-Kenntnissen (React, Node.js, PostgreSQL), um finanzielle ERP-Systeme für Unternehmen zu entwerfen und zu implementieren. Gesucht: eine Position in der ERP-Beratung oder im FinTech-Bereich."
   },
   contact: {
     email: "info@amrodev.com",
@@ -55,19 +55,19 @@ export const initialPortfolioData: PortfolioData = {
       },
       highlights: {
         en: [
-          "Focused on active integration into the German labor market and achieving professional B2/C1 German language proficiency.",
           "Ensured continuous quality assurance and visual inspection adhering strictly to automotive high-precision specifications.",
-          "Interacted with automated logistics and high-tech supply chain systems in an advanced manufacturing environment."
+          "Interacted with automated logistics and high-tech supply chain systems in an advanced manufacturing environment.",
+          "Integration phase: entered the German labor market and built up German language skills at work."
         ],
         ar: [
-          "التركيز على الاندماج الفعال في سوق العمل الألماني وتطوير المهارات اللغوية للوصول إلى المستوى المهني (B2/C1).",
           "ضمان الجودة المستمرة والفحص البصري الدقيق للمواصفات والالتزام الصارم بمعايير إنتاج BMW.",
-          "التعامل مع الأنظمة اللوجستية المؤتمتة وسلاسل التوريد الذكية في بيئة تصنيع متقدمة وعالية التقنية."
+          "التعامل مع الأنظمة اللوجستية المؤتمتة وسلاسل التوريد الذكية في بيئة تصنيع متقدمة وعالية التقنية.",
+          "مرحلة اندماج: دخول سوق العمل الألماني وتطوير اللغة الألمانية في بيئة العمل."
         ],
         de: [
-          "Fokus auf die aktive Integration in den deutschen Arbeitsmarkt und das Erreichen von B2/C1-Sprachkenntnissen.",
           "Sicherstellung der kontinuierlichen Qualitätssicherung und visuellen Inspektion unter strikter Einhaltung der Produktionsspezifikationen.",
-          "Kooperation mit automatisierten Logistik- und Lieferkettensystemen zur Gewährleistung effizienter Produktionsprozesse im High-Tech-Umfeld."
+          "Kooperation mit automatisierten Logistik- und Lieferkettensystemen zur Gewährleistung effizienter Produktionsprozesse im High-Tech-Umfeld.",
+          "Integrationsphase: Einstieg in den deutschen Arbeitsmarkt und Ausbau der Deutschkenntnisse im Berufsalltag."
         ]
       }
     },
@@ -81,27 +81,27 @@ export const initialPortfolioData: PortfolioData = {
         de: "Syrien / Jordanien"
       },
       role: {
-        en: "Business Implementation Lead & Exclusive Agent for Jordan (Freelance Owner)",
-        ar: "مدير تنفيذ الأعمال والوكيل الحصري للأردن (مالك مستقل)",
-        de: "Implementierungsleiter & Exklusivvertreter für Jordanien (Freiberuflich/Inhaber)"
+        en: "Business Implementation Lead & Exclusive Agent for Jordan (Self-employed, alongside accounting roles)",
+        ar: "مدير تنفيذ الأعمال والوكيل الحصري للأردن (عمل خاص إلى جانب وظائف المحاسبة)",
+        de: "Implementierungsleiter & Exklusivvertreter für Jordanien (selbstständig, nebenberuflich)"
       },
       highlights: {
         en: [
-          "Spearheaded the full business lifecycle in the Jordanian market as exclusive sales, implementation, and technical support agent.",
+          "Served 60+ clients in the Jordanian market as exclusive agent: sales, needs analysis, requirements, implementation, and technical support.",
           "Negotiated and drafted annual maintenance and support contracts, securing long-term recurring revenue streams.",
           "Conducted detailed client needs analysis to tailor financial software ERP systems and optimize SMB accounting workflows.",
           "Served as primary technical liaison, translating complex accounting principles into clear product feature requests.",
           "Performed rigorous quality assurance (QA) and system reliability testing to ensure financial statement accuracy."
         ],
         ar: [
-          "قيادة دورة الأعمال الكاملة في السوق الأردني كوكيل حصري للمبيعات والتنفيذ والدعم الفني للبرمجيات المالية.",
+          "خدمة أكثر من 60 عميلاً في السوق الأردني كوكيل حصري للبرمجيات المالية: البيع وتحليل الاحتياجات وتطوير المتطلبات والتنفيذ والدعم الفني.",
           "صياغة وتوقيع عقود الصيانة والدعم السنوية، لتأمين مصادر إيرادات متكررة وبناء علاقات متينة طويلة الأمد مع العملاء.",
           "تحليل متطلبات العملاء لتخصيص الأنظمة المالية والـ ERP وتحسين تدفق العمليات المحاسبية للشركات الصغيرة والمتوسطة.",
           "العمل كحلقة وصل تقنية أساسية لترجمة المتطلبات المحاسبية المعقدة إلى خصائص برمجية واضحة لفريق التطوير.",
           "إجراء اختبارات دقيقة لضمان جودة البرمجيات (QA) ومطابقتها للمعايير المحاسبية المعتمدة ونزاهة البيانات المالية."
         ],
         de: [
-          "Leitete den gesamten Geschäftszyklus im jordanischen Markt als Exklusivvertreter (Vertrieb, Implementierung und Support).",
+          "Betreute als Exklusivvertreter über 60 Kunden im jordanischen Markt: Vertrieb, Bedarfsanalyse, Anforderungen, Implementierung und Support.",
           "Verhandelte und erstellte jährliche Support- und Wartungsverträge zur Sicherung wiederkehrender Einnahmequellen.",
           "Führte detaillierte Kundenbedarfsanalysen durch, um Finanzsoftwarelösungen anzupassen und Buchhaltungs-Workflows für KMUs zu optimieren.",
           "Fungierte als primäre technische Schnittstelle und übersetzte komplexe Finanzanforderungen in klare Funktionsanforderungen für das Entwicklungsteam.",
@@ -263,6 +263,25 @@ export const initialPortfolioData: PortfolioData = {
   ],
   education: [
     {
+      id: "edu-german",
+      degree: {
+        en: "German Language Courses (towards B2/C1)",
+        ar: "دورات اللغة الألمانية (نحو مستوى B2/C1)",
+        de: "Deutschkurse (Ziel B2/C1)"
+      },
+      school: {
+        en: "Germany",
+        ar: "ألمانيا",
+        de: "Deutschland"
+      },
+      period: "11.2026",
+      details: {
+        en: "Ongoing since November 2026.",
+        ar: "مستمرة منذ نوفمبر 2026.",
+        de: "Laufend seit November 2026."
+      }
+    },
+    {
       id: "edu-dev",
       degree: {
         en: "Certificate - Advanced Software Development in Full-Stack JavaScript",
@@ -295,9 +314,9 @@ export const initialPortfolioData: PortfolioData = {
       },
       period: "2007 - 2011",
       details: {
-        en: "Comprehensive studies in Financial Auditing, Management Accounting, Corporate Finance, Tax Regulations, and IFRS/GAAP principles. Equivalent Evaluation: Good (Gut).",
-        ar: "دراسة شاملة في التدقيق المالي، المحاسبة الإدارية، تمويل الشركات، قوانين الضرائب، ومعايير التقارير المالية الدولية (IFRS). التقييم العام: جيد.",
-        de: "Umfassendes Studium in Finanzprüfung, Kostenrechnung, Unternehmenssteuern und IFRS-Richtlinien. Gesamtnote: 2,5 - 2,8 (Gut)."
+        en: "Comprehensive studies in Financial Auditing, Management Accounting, Corporate Finance, Tax Regulations, and IFRS/GAAP principles. Final grade: 72 out of 100 (rated \"Good\" by Damascus University).",
+        ar: "دراسة شاملة في التدقيق المالي، المحاسبة الإدارية، تمويل الشركات، قوانين الضرائب، ومعايير التقارير المالية الدولية (IFRS). المعدل: 72 من 100 (تقدير جيد في جامعة دمشق).",
+        de: "Umfassendes Studium in Finanzprüfung, Kostenrechnung, Unternehmenssteuern und IFRS-Richtlinien. Abschlussnote: 72 von 100 (Prädikat „Gut“ der Universität Damaskus)."
       }
     }
   ],
@@ -310,7 +329,7 @@ export const initialPortfolioData: PortfolioData = {
         de: "Finanzsysteme & ERP"
       },
       skills: [
-        { name: "ERP Systems (Afaq, Sahlisoft, SAP)", level: 5 },
+        { name: "ERP Systems (Sahlisoft)", level: 5 },
         { name: "General Ledger (GL) & Financial Reporting", level: 5 },
         { name: "Cost Controlling & Cost Center Analysis", level: 5 },
         { name: "AP/AR & Payroll Management", level: 5 },
