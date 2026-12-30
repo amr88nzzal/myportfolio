@@ -1,7 +1,7 @@
 import { PortfolioData } from './types';
 
 export const initialPortfolioData: PortfolioData = {
-  dataVersion: 12,
+  dataVersion: 13,
   name: "Amro Nazzal",
   portraitImage: "/images/amro-portrait.jpg",
   title: {
@@ -279,6 +279,25 @@ export const initialPortfolioData: PortfolioData = {
         en: "Ongoing since November 2026.",
         ar: "مستمرة منذ نوفمبر 2026.",
         de: "Laufend seit November 2026."
+      }
+    },
+    {
+      id: "edu-integration",
+      degree: {
+        en: "German Language and Integration Course",
+        ar: "دورة اللغة الألمانية والاندماج",
+        de: "Deutsch- und Integrationskurs"
+      },
+      school: {
+        en: "inlingua Dresden, Germany",
+        ar: "inlingua دريسدن، ألمانيا",
+        de: "inlingua Dresden"
+      },
+      period: "07.2023 - 02.2024",
+      details: {
+        en: "Certificates: German B1 and \"Leben in Deutschland\" (Life in Germany).",
+        ar: "الشهادات: اللغة الألمانية B1 واختبار «الحياة في ألمانيا» (Leben in Deutschland).",
+        de: "Abschlüsse: Deutsch B1 und „Leben in Deutschland“."
       }
     },
     {
